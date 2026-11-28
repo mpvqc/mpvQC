@@ -25,13 +25,13 @@ def make_model():
 
 def test_the_skip_row_sits_after_the_candidates(make_model):
     model = make_model()
+    skip = model.index(2, 0)
 
     assert model.rowCount() == 3
-    assert model.data(model.index(2, 0), VideosModel.IsNoVideoRole) is True
-    assert not model.data(model.index(2, 0), VideosModel.FilenameRole)
-    assert not model.data(model.index(2, 0), VideosModel.FullPathRole)
-    assert model.data(model.index(2, 0), VideosModel.FoundInDocumentRole) is False
-    assert model.data(model.index(2, 0), VideosModel.FoundInSubtitleRole) is False
+    assert model.data(skip, VideosModel.IsNoVideoRole) is True
+    assert (model.data(skip, VideosModel.FilenameRole), model.data(skip, VideosModel.FullPathRole)) == ("", "")
+    assert model.data(skip, VideosModel.FoundInDocumentRole) is False
+    assert model.data(skip, VideosModel.FoundInSubtitleRole) is False
 
 
 def test_a_candidate_row_reports_itself_as_not_the_no_video_choice(make_model):

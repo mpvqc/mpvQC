@@ -27,12 +27,13 @@ def test_reads_ass_and_ssa_subtitles(tmp_path: Path, suffix: str) -> None:
     assert find_videos_in_subtitles([subtitle]) == (video,)
 
 
-def test_ignores_a_suffix_that_cannot_carry_a_video_reference(tmp_path: Path) -> None:
+def test_ignores_a_suffix_that_cannot_carry_a_video_reference(tmp_path: Path, caplog: pytest.LogCaptureFixture) -> None:
     video = tmp_path / "video.mp4"
     video.touch()
     subtitle = write_subtitle(tmp_path, "subtitle.srt", f"[Script Info]\nVideo File: {video}\n")
 
     assert find_videos_in_subtitles([subtitle]) == ()
+    assert caplog.records == []
 
 
 def test_skips_a_missing_subtitle(tmp_path: Path) -> None:

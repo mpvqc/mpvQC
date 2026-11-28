@@ -68,12 +68,21 @@ def test_setting_resolved_updates_the_qml_mode(session_step, make_spy):
     assert spy.at(0, 0) == SessionMode.REPLACE.value
 
 
+def test_switching_from_replace_back_to_merge_resolves_to_a_session_merge(session_step):
+    session_step.setProperty("mode", SessionMode.REPLACE.value)
+
+    session_step.setProperty("mode", SessionMode.MERGE.value)
+
+    assert session_step.resolved == SessionMerge()
+
+
 def test_setting_the_same_mode_twice_stays_quiet(session_step, make_spy):
     spy = make_spy(session_step.modeChanged)
 
     session_step.setProperty("mode", SessionMode.MERGE.value)
 
     assert spy.count() == 0
+    assert session_step.resolved == SessionMerge()
 
 
 def test_an_unknown_mode_leaves_the_step_untouched(session_step, make_spy):
