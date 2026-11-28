@@ -111,9 +111,9 @@ def test_initial_snapshot_reads_player_at_construction(make_view_model, player_h
 
     view_model = make_view_model()
 
-    assert view_model.frameStepActive
-    assert view_model.subtitleActive
-    assert view_model.audioActive
+    assert view_model.frameStepActive is True
+    assert view_model.subtitleActive is True
+    assert view_model.audioActive is True
 
 
 def test_folds_inside_one_window_settle_to_one_emission_batch(make_view_model, player_handle, spy_notifies):
@@ -124,7 +124,7 @@ def test_folds_inside_one_window_settle_to_one_emission_batch(make_view_model, p
     player_handle.update(track_list=BOTH_TRACKS)
 
     assert emissions(spies) == {}
-    assert not view_model.frameStepActive
+    assert view_model.frameStepActive is False
 
     settle(view_model)
 
@@ -132,6 +132,18 @@ def test_folds_inside_one_window_settle_to_one_emission_batch(make_view_model, p
     assert spies["frameStepActive"].at(0, 0) is True
     assert spies["subtitleActive"].at(0, 0) is True
     assert spies["audioActive"].at(0, 0) is True
+
+
+def test_properties_read_the_settled_snapshot(make_view_model, player_handle):
+    view_model = make_view_model()
+    player_handle.load_video("/videos/movie.mkv")
+    player_handle.update(track_list=BOTH_TRACKS)
+
+    settle(view_model)
+
+    assert view_model.frameStepActive is True
+    assert view_model.subtitleActive is True
+    assert view_model.audioActive is True
 
 
 def test_video_switch_emits_only_settled_deltas(make_view_model, player_handle, spy_notifies):

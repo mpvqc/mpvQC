@@ -68,6 +68,18 @@ class VerticalLayoutTestCase(NamedTuple):
                 table_height=842,
             ),
         ),
+        VerticalLayoutTestCase(
+            video_width=854,
+            video_height=480,
+            table_height=200,
+            available_height=526,
+            expected=ResizeResult(
+                window_width=854,
+                window_height=526,
+                table_width=854,
+                table_height=0,
+            ),
+        ),
     ],
 )
 def test_calculate_vertical_layout_sizes(case: VerticalLayoutTestCase):
@@ -114,6 +126,18 @@ class HorizontalLayoutTestCase(NamedTuple):
                 window_width=2432,
                 window_height=520,
                 table_width=1572,
+                table_height=480,
+            ),
+        ),
+        HorizontalLayoutTestCase(
+            video_width=796,
+            video_height=480,
+            table_width=300,
+            available_width=802,
+            expected=ResizeResult(
+                window_width=802,
+                window_height=520,
+                table_width=0,
                 table_height=480,
             ),
         ),
@@ -212,9 +236,40 @@ def test_compute_resize_returns_none_when_no_video_loaded(service, player_mock):
     assert service.compute_resize(VIEW_DIMS) is None
 
 
-def test_compute_resize_returns_none_when_video_does_not_fit(service, player_mock):
-    player_mock.width = 99999
-    player_mock.height = 99999
+USABLE_WIDTH = 1900
+USABLE_HEIGHT = 950
+
+
+@pytest.fixture
+def screen_with_round_usable_area(main_window_service_mock) -> None:
+    # The service leaves 5% of the screen unused.
+    main_window_service_mock.screen_width = 2000
+    main_window_service_mock.screen_height = 1000
+
+
+class DoesNotFitCase(NamedTuple):
+    name: str
+    video_width: int
+    video_height: int
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        DoesNotFitCase(name="too wide and too tall", video_width=99999, video_height=99999),
+        DoesNotFitCase(name="too wide only", video_width=99999, video_height=480),
+        DoesNotFitCase(name="too tall only", video_width=854, video_height=99999),
+        DoesNotFitCase(name="exactly as wide as the usable area", video_width=USABLE_WIDTH, video_height=480),
+        DoesNotFitCase(name="exactly as tall as the usable area", video_width=854, video_height=USABLE_HEIGHT),
+        DoesNotFitCase(name="wider than usable, inside the screen", video_width=USABLE_WIDTH + 50, video_height=480),
+        DoesNotFitCase(name="taller than usable, inside the screen", video_width=854, video_height=USABLE_HEIGHT + 25),
+    ],
+    ids=lambda case: case.name,
+)
+@pytest.mark.usefixtures("screen_with_round_usable_area")
+def test_compute_resize_returns_none_when_video_does_not_fit(service, player_mock, case: DoesNotFitCase):
+    player_mock.width = case.video_width
+    player_mock.height = case.video_height
     assert service.compute_resize(VIEW_DIMS) is None
 
 
@@ -255,8 +310,12 @@ def test_compute_resize_applies_display_zoom_factor(service, main_window_service
     main_window_service_mock.display_zoom_factor = 2.0
     result = service.compute_resize(VIEW_DIMS)
     # Scaled video: 854/2 = 427, 480/2 = 240
-    assert result is not None
-    assert result.window_width == 427
+    assert result == ResizeResult(
+        window_width=427,
+        window_height=486,
+        table_width=427,
+        table_height=200,
+    )
 
 
 def test_compute_resize_grows_window_by_drop_shadow_margin(service, main_window_service_mock):
