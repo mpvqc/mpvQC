@@ -5,6 +5,7 @@
 from typing import TYPE_CHECKING, NamedTuple
 
 import pytest
+from PySide6.QtCore import Qt
 from PySide6.QtGui import QWindow
 
 from mpvqc.window.services import MainWindowService, PlatformService, SurfaceSnapshot, WindowStateSnapshot
@@ -90,9 +91,23 @@ def test_properties_read_the_main_window(surface, main_window_service, window, m
     assert view_model.windowGeometryHeight == 720 - 2 * 88
     assert view_model.drawsOwnFrame
     assert view_model.dropShadowMargin == 88
-    assert not view_model.isFullscreen
-    assert not view_model.isMaximized
-    assert not view_model.isMainWindowFocused
+    assert view_model.isFullscreen is False
+    assert view_model.isMaximized is False
+    assert view_model.isMainWindowFocused is False
+
+
+def test_state_properties_read_true_once_the_main_window_reports_it(
+    qt_app, window_state, initialized_service, window, make_view_model
+):
+    view_model = make_view_model()
+
+    window_state.state = WindowStateSnapshot(is_fullscreen=True, is_maximized=True)
+    window.windowStateChanged.emit(Qt.WindowState.WindowFullScreen)
+    qt_app.focusWindowChanged.emit(window)
+
+    assert view_model.isFullscreen is True
+    assert view_model.isMaximized is True
+    assert view_model.isMainWindowFocused is True
 
 
 def test_pushed_surface_emits_frame_margin_and_geometry(surface, initialized_service, make_view_model, spy_notifies):
@@ -145,7 +160,7 @@ def test_fullscreen_state_change_emits_the_fullscreen_notify_alone(
     spies = spy_notifies(view_model)
 
     window_state.state = WindowStateSnapshot(is_fullscreen=True, is_maximized=False)
-    window.xChanged.emit(50)
+    window.windowStateChanged.emit(Qt.WindowState.WindowFullScreen)
 
     assert emissions(spies) == {
         "windowGeometryWidth": 0,
@@ -166,7 +181,7 @@ def test_maximize_state_change_emits_the_maximize_notify_alone(
     spies = spy_notifies(view_model)
 
     window_state.state = WindowStateSnapshot(is_fullscreen=False, is_maximized=True)
-    window.xChanged.emit(50)
+    window.windowStateChanged.emit(Qt.WindowState.WindowFullScreen)
 
     assert emissions(spies) == {
         "windowGeometryWidth": 0,

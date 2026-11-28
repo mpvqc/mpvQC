@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-from typing import TYPE_CHECKING, NamedTuple
+from typing import TYPE_CHECKING, NamedTuple, override
 
 import pytest
 from PySide6.QtCore import QEvent, Qt
@@ -704,6 +704,61 @@ def test_unchanged_device_pixel_ratio_stays_silent(initialized_service, window, 
     assert initialized_service.display_zoom_factor == pytest.approx(1.0)
 
 
+class ZoomWindow(QWindow):
+    """Reports the device pixel ratio the test sets, which offscreen cannot
+    leave 1.0, and records the events that reach it."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.device_pixel_ratio = 1.0
+        self.delivered: list[QEvent.Type] = []
+
+    @override
+    def devicePixelRatio(self) -> float:
+        return self.device_pixel_ratio
+
+    @override
+    def event(self, event: QEvent) -> bool:
+        self.delivered.append(event.type())
+        return super().event(event)
+
+
+def test_changed_device_pixel_ratio_emits_the_zoom_alone_and_passes_the_event_on(qt_app, service, spy_notifies):
+    window = ZoomWindow()
+    service.initialize(window)
+    spies = spy_notifies(service)
+
+    window.device_pixel_ratio = 2.0
+    QGuiApplication.sendEvent(window, QEvent(QEvent.Type.DevicePixelRatioChange))
+
+    assert emissions(spies) == {
+        "draws_own_frame": 0,
+        "drop_shadow_margin": 0,
+        "window_geometry_width": 0,
+        "window_geometry_height": 0,
+        "is_fullscreen": 0,
+        "is_maximized": 0,
+        "is_main_window_focused": 0,
+        "display_zoom_factor": 1,
+    }
+    assert spies["display_zoom_factor"].at(0, 0) == pytest.approx(2.0)
+    assert service.display_zoom_factor == pytest.approx(2.0)
+    assert window.delivered.count(QEvent.Type.DevicePixelRatioChange) == 1
+
+
+def test_device_pixel_ratio_returning_to_its_first_value_emits_again(qt_app, service, make_spy):
+    window = ZoomWindow()
+    service.initialize(window)
+    spy = make_spy(service.display_zoom_factor_changed)
+
+    for ratio in (2.0, 1.0):
+        window.device_pixel_ratio = ratio
+        QGuiApplication.sendEvent(window, QEvent(QEvent.Type.DevicePixelRatioChange))
+
+    assert spy.count() == 2
+    assert spy.at(1, 0) == pytest.approx(1.0)
+
+
 def test_props_swap_completes_before_the_first_emission(surface, initialized_service):
     service = initialized_service
     observed: list[tuple] = []
@@ -775,3 +830,17 @@ def test_exit_fullscreen_without_prior_enter_stays_silent(window_state, initiali
     assert window_state.commands == [("exit_fullscreen", window)]
     assert not initialized_service.is_fullscreen
     assert spy.count() == 0
+
+
+def test_exit_fullscreen_reports_the_state_the_platform_reads(window_state, initialized_service, make_spy):
+    window_state.state = WindowStateSnapshot(is_fullscreen=True, is_maximized=False)
+    initialized_service.show_fullscreen()
+    spy = make_spy(initialized_service.is_fullscreen_changed)
+
+    # No window signal announces the change, so only the command's own re-read can report it.
+    window_state.state = WindowStateSnapshot(is_fullscreen=False, is_maximized=False)
+    initialized_service.exit_fullscreen()
+
+    assert initialized_service.is_fullscreen is False
+    assert spy.count() == 1
+    assert spy.at(0, 0) is False
