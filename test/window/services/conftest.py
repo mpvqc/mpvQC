@@ -13,13 +13,12 @@ if TYPE_CHECKING:
 
 
 class RecordingWindow(QWindow):
-    """Stores window states and masks itself so requests never reach the OS."""
-
     def __init__(self, states: Qt.WindowState) -> None:
         super().__init__()
         self._states = states
         self.requests: list[object] = []
         self.masks: list[QBitmap | QPolygon | QRect | QRegion] = []
+        self.system_resizes: list[Qt.Edge] = []
         self.win_id_calls = 0
 
     @override
@@ -39,6 +38,11 @@ class RecordingWindow(QWindow):
     @override
     def setMask(self, region: QBitmap | QPolygon | QRect | QRegion) -> None:
         self.masks.append(region)
+
+    @override
+    def startSystemResize(self, edges: Qt.Edge) -> bool:
+        self.system_resizes.append(edges)
+        return True
 
     @override
     def winId(self) -> int:

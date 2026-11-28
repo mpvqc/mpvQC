@@ -38,6 +38,7 @@ def test_gnome_parse_button_layout(settings_portal_mock, layout, expected):
     settings_portal_mock.read_one.return_value = layout
 
     assert WindowButtonDetector._read_preference() == expected
+    settings_portal_mock.read_one.assert_called_once_with("org.gnome.desktop.wm.preferences", "button-layout")
 
 
 def test_detect_applies_preference_on_drain(qt_app, settings_portal_mock, manual_executor, make_spy):

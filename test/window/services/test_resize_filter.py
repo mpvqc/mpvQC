@@ -2,11 +2,11 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-from typing import NamedTuple
+from typing import TYPE_CHECKING, NamedTuple
 
 import pytest
 from PySide6.QtCore import QEvent, QPointF, Qt
-from PySide6.QtGui import QMouseEvent, QWindow
+from PySide6.QtGui import QMouseEvent
 
 from mpvqc.window.services.linux import (
     WindowResizeFilter,
@@ -14,11 +14,20 @@ from mpvqc.window.services.linux import (
     resize_edges_at,
 )
 
+if TYPE_CHECKING:
+    from test.window.services.conftest import RecordingWindow
+
+WINDOW_X = 100
+WINDOW_Y = 50
 WIDTH = 800
 HEIGHT = 600
 DROP_SHADOW_MARGIN = 20
 
 NO_EDGES = Qt.Edge(0)
+
+LEFT_BAND = (15, 300)
+TOP_LEFT_BAND = (15, 15)
+INTERIOR = (400, 300)
 
 
 class EdgeCase(NamedTuple):
@@ -121,9 +130,9 @@ def restore_cursor(qt_app):
 
 
 @pytest.fixture
-def window(qt_app) -> QWindow:
-    window = QWindow()
-    window.setPosition(0, 0)
+def window(make_recording_window) -> RecordingWindow:
+    window = make_recording_window()
+    window.setPosition(WINDOW_X, WINDOW_Y)
     window.resize(WIDTH, HEIGHT)
     return window
 
@@ -136,13 +145,23 @@ def resize_filter(window, qt_app, restore_cursor) -> WindowResizeFilter:
 
 
 def make_mouse_event(event_type: QEvent.Type, x: int, y: int) -> QMouseEvent:
+    # x and y are window coordinates; the filter reads the global position.
     pos = QPointF(x, y)
+    global_pos = QPointF(WINDOW_X + x, WINDOW_Y + y)
     button = Qt.MouseButton.LeftButton if event_type == QEvent.Type.MouseButtonPress else Qt.MouseButton.NoButton
-    return QMouseEvent(event_type, pos, pos, pos, button, button, Qt.KeyboardModifier.NoModifier)
+    return QMouseEvent(event_type, pos, pos, global_pos, button, button, Qt.KeyboardModifier.NoModifier)
+
+
+def move_to(event_filter: WindowResizeFilter, window: RecordingWindow, point: tuple[int, int]) -> bool:
+    return event_filter.eventFilter(window, make_mouse_event(QEvent.Type.MouseMove, *point))
+
+
+def press_at(event_filter: WindowResizeFilter, window: RecordingWindow, point: tuple[int, int]) -> bool:
+    return event_filter.eventFilter(window, make_mouse_event(QEvent.Type.MouseButtonPress, *point))
 
 
 def test_move_over_band_sets_resize_cursor(qt_app, resize_filter, window):
-    handled = resize_filter.eventFilter(window, make_mouse_event(QEvent.Type.MouseMove, 15, 300))
+    handled = move_to(resize_filter, window, LEFT_BAND)
 
     assert handled is False
     override = qt_app.overrideCursor()
@@ -151,29 +170,58 @@ def test_move_over_band_sets_resize_cursor(qt_app, resize_filter, window):
 
 
 def test_move_back_to_interior_restores_cursor(qt_app, resize_filter, window):
-    resize_filter.eventFilter(window, make_mouse_event(QEvent.Type.MouseMove, 15, 300))
-    resize_filter.eventFilter(window, make_mouse_event(QEvent.Type.MouseMove, 400, 300))
+    move_to(resize_filter, window, LEFT_BAND)
+    move_to(resize_filter, window, INTERIOR)
 
     assert qt_app.overrideCursor() is None
 
 
+def test_restored_cursor_is_not_restored_twice(qt_app, resize_filter, window):
+    move_to(resize_filter, window, LEFT_BAND)
+    move_to(resize_filter, window, INTERIOR)
+    qt_app.setOverrideCursor(Qt.CursorShape.WaitCursor)
+
+    move_to(resize_filter, window, INTERIOR)
+
+    # The override now on the stack belongs to someone else.
+    override = qt_app.overrideCursor()
+    assert override is not None
+    assert override.shape() == Qt.CursorShape.WaitCursor
+
+
 def test_press_in_band_starts_system_resize(resize_filter, window):
-    handled = resize_filter.eventFilter(window, make_mouse_event(QEvent.Type.MouseButtonPress, 15, 300))
+    handled = press_at(resize_filter, window, TOP_LEFT_BAND)
 
     assert handled is True
+    assert window.system_resizes == [Qt.Edge.TopEdge | Qt.Edge.LeftEdge]
 
 
-def test_press_in_interior_is_ignored(resize_filter, window):
-    handled = resize_filter.eventFilter(window, make_mouse_event(QEvent.Type.MouseButtonPress, 400, 300))
+def test_press_in_interior_is_ignored(qt_app, resize_filter, window):
+    move_to(resize_filter, window, LEFT_BAND)
+
+    handled = press_at(resize_filter, window, INTERIOR)
 
     assert handled is False
+    assert window.system_resizes == []
+    assert qt_app.overrideCursor() is None
+
+
+def test_window_state_change_restores_cursor(qt_app, resize_filter, window):
+    move_to(resize_filter, window, LEFT_BAND)
+
+    window.setWindowState(Qt.WindowState.WindowMaximized)
+
+    assert qt_app.overrideCursor() is None
 
 
 def test_non_normal_window_state_disables_resize(qt_app, resize_filter, window):
-    resize_filter.eventFilter(window, make_mouse_event(QEvent.Type.MouseMove, 15, 300))
+    move_to(resize_filter, window, LEFT_BAND)
+    # The state without its signal, so the filter has to clear the cursor itself.
+    window.blockSignals(True)
     window.setWindowState(Qt.WindowState.WindowMaximized)
+    window.blockSignals(False)
 
-    handled = resize_filter.eventFilter(window, make_mouse_event(QEvent.Type.MouseMove, 15, 300))
+    handled = move_to(resize_filter, window, LEFT_BAND)
 
     assert handled is False
     assert qt_app.overrideCursor() is None
@@ -182,7 +230,18 @@ def test_non_normal_window_state_disables_resize(qt_app, resize_filter, window):
 def test_without_margin_nothing_happens(qt_app, window, restore_cursor):
     event_filter = WindowResizeFilter(window, qt_app)
 
-    handled = event_filter.eventFilter(window, make_mouse_event(QEvent.Type.MouseMove, 15, 300))
+    # Just past the right edge, where the band of a zero margin would sit.
+    handled = move_to(event_filter, window, (WIDTH, 300))
+
+    assert handled is False
+    assert qt_app.overrideCursor() is None
+
+
+def test_dropped_margin_restores_cursor(qt_app, resize_filter, window):
+    move_to(resize_filter, window, LEFT_BAND)
+    resize_filter.set_drop_shadow_margin(0)
+
+    handled = move_to(resize_filter, window, LEFT_BAND)
 
     assert handled is False
     assert qt_app.overrideCursor() is None

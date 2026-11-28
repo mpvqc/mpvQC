@@ -283,16 +283,47 @@ def test_resize_syncs_the_surface_before_the_state_event_arrives(
     assert qpa.applied_margins == case.applied_margins
 
 
-def test_resize_reapplies_the_input_mask_at_the_new_size(qt_app, make_recording_window):
-    window = make_recording_window(NO_STATE)
+class InputMaskTestCase(NamedTuple):
+    name: str
+    states: Qt.WindowState
+    size: tuple[int, int]
+    inset: int
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        InputMaskTestCase(
+            name="width_alone",
+            states=NO_STATE,
+            size=(MAXIMIZED_SIZE[0], NORMAL_SIZE[1]),
+            inset=DROP_SHADOW_MARGIN - RESIZE_BAND_WIDTH,
+        ),
+        InputMaskTestCase(
+            name="height_alone",
+            states=NO_STATE,
+            size=(NORMAL_SIZE[0], MAXIMIZED_SIZE[1]),
+            inset=DROP_SHADOW_MARGIN - RESIZE_BAND_WIDTH,
+        ),
+        InputMaskTestCase(
+            name="without_own_frame_the_mask_covers_the_surface",
+            states=MAXIMIZED,
+            size=MAXIMIZED_SIZE,
+            inset=0,
+        ),
+    ],
+    ids=lambda case: case.name,
+)
+def test_resize_reapplies_the_input_mask_at_the_new_size(case: InputMaskTestCase, qt_app, make_recording_window):
+    window = make_recording_window(case.states)
     window.resize(*NORMAL_SIZE)
     controller = SurfaceController(drop_shadow_margin=DROP_SHADOW_MARGIN)
     controller.configure_window(qt_app, window)
 
-    window.resize(*MAXIMIZED_SIZE)
+    window.resize(*case.size)
 
-    width, height = MAXIMIZED_SIZE
-    inset = DROP_SHADOW_MARGIN - RESIZE_BAND_WIDTH
+    width, height = case.size
+    inset = case.inset
     assert window.masks[-1] == QRegion(inset, inset, width - 2 * inset, height - 2 * inset)
 
 
