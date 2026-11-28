@@ -44,9 +44,10 @@ def test_renders_full_document(make_snapshot):
         write_header_subtitles=True,
     )
 
-    document = json.loads(render_v1(snapshot))
+    content = render_v1(snapshot)
 
-    assert document == {
+    assert "ಠ_ಠ" in content
+    assert json.loads(content) == {
         "$schema": "https://raw.githubusercontent.com/mpvqc/mpvQC/main/docs/document-format/v1.json",
         "version": 1,
         "created_at": "2026-01-01T00:00:00Z",

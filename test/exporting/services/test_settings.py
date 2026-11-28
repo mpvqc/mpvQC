@@ -123,6 +123,29 @@ def test_nickname_defaults_to_the_current_os_username(export_settings_service, q
     assert not qsettings.contains("Export/nickname")
 
 
+class UsernameCase(NamedTuple):
+    name: str
+    environment: dict[str, str]
+    expected: str
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        UsernameCase(name="only USER set", environment={"USER": "unix-user"}, expected="unix-user"),
+        UsernameCase(name="neither variable set", environment={}, expected="nickname"),
+    ],
+    ids=lambda case: case.name,
+)
+def test_nickname_default_when_username_is_unset(export_settings_service, monkeypatch, case: UsernameCase):
+    monkeypatch.delenv("USERNAME", raising=False)
+    monkeypatch.delenv("USER", raising=False)
+    for variable, value in case.environment.items():
+        monkeypatch.setenv(variable, value)
+
+    assert export_settings_service.nickname == case.expected
+
+
 def test_nickname_set_and_get(export_settings_service):
     export_settings_service.nickname = "lorem"
     assert export_settings_service.nickname == "lorem"
