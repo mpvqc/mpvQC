@@ -31,6 +31,7 @@ from test.importing.plans import (
     SUB_A_FROM_DOCUMENT,
     SUB_B,
     SUB_B_FROM_DOCUMENT,
+    UNRESOLVED_SESSION,
     UNRESOLVED_VIDEO,
     VIDEO_A,
     VIDEO_A_EXPLICIT,
@@ -326,6 +327,26 @@ def test_open_executes_a_plan_needing_no_decisions_without_the_wizard(
 
     assert spy.count() == 0
     comments_service_mock.import_comments.assert_called_once_with(COMMENTS)
+
+
+def test_open_asks_about_the_session_when_a_single_comment_exists(
+    qt_app,
+    manual_executor: ManualJobExecutor,
+    make_importer,
+    make_spy,
+    comments_service_mock: MagicMock,
+) -> None:
+    comments_service_mock.count = 1
+
+    service = make_importer(scan_with(comments=COMMENTS))
+    spy = make_spy(service.pending_import_ready)
+
+    service.open((), (), ())
+    manual_executor.drain()
+
+    assert spy.count() == 1
+    assert spy.at(invocation=0, argument=0).plan == plan_with(comments=COMMENTS, session=UNRESOLVED_SESSION)
+    comments_service_mock.import_comments.assert_not_called()
 
 
 def test_open_without_comments_imports_nothing(
