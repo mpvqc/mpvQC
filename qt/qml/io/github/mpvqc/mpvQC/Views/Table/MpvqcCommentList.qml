@@ -154,16 +154,16 @@ ListView {
         // Keep the highlight from sliding to the wrong row during structural model changes.
         target: root.model
 
-        function onAboutToInsertRow(): void {
+        function onRowsAboutToBeInserted(): void {
             root._layoutPending = true;
             root._instantHighlight = true;
             root.currentIndex = -1;
             root._instantHighlight = false;
         }
 
-        function onAboutToRemoveRow(row: int): void {
+        function onRowsAboutToBeRemoved(parent: var, first: int): void {
             root._layoutPending = true;
-            _removeTransition.enabled = row < root.count - 1;
+            _removeTransition.enabled = first < root.count - 1;
             root.highlightFollowsCurrentItem = false;
         }
 

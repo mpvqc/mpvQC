@@ -30,34 +30,34 @@ def store() -> CommentStore:
     return CommentStore()
 
 
-def test_insert_emits_the_custom_signal_before_qts_begin_signal(store):
+def test_insert_announces_the_inserted_row(store, make_spy):
     _seed(store, ["A", "B"])
-    events: list[tuple[str, int]] = []
-    store.aboutToInsertRow.connect(lambda row: events.append(("custom", row)))
-    store.rowsAboutToBeInserted.connect(lambda _parent, first, _last: events.append(("qt", first)))
+    inserted_spy = make_spy(store.rowsInserted)
 
     store.insert(1, store.mint(_comment("C")))
 
-    assert events == [("custom", 1), ("qt", 1)]
+    assert inserted_spy.count() == 1
+    assert inserted_spy.at(0, 1) == 1
+    assert _comments_in(store) == ["A", "C", "B"]
 
 
-def test_remove_emits_the_custom_signal_before_qts_begin_signal(store):
+def test_remove_announces_the_removed_row(store, make_spy):
     _seed(store, ["A", "B", "C"])
-    events: list[tuple[str, int]] = []
-    store.aboutToRemoveRow.connect(lambda row: events.append(("custom", row)))
-    store.rowsAboutToBeRemoved.connect(lambda _parent, first, _last: events.append(("qt", first)))
+    removed_spy = make_spy(store.rowsRemoved)
 
-    store.remove(2)
+    store.remove(1)
 
-    assert events == [("custom", 2), ("qt", 2)]
+    assert removed_spy.count() == 1
+    assert removed_spy.at(0, 1) == 1
+    assert _comments_in(store) == ["A", "C"]
 
 
 @pytest.mark.parametrize("role", list(Role), ids=lambda role: role.name)
 def test_replace_data_changed_carries_exactly_the_mutated_role(store, make_spy, role):
     _seed(store, ["A", "B", "C"])
     data_changed_spy = make_spy(store.dataChanged)
-    insert_spy = make_spy(store.aboutToInsertRow)
-    remove_spy = make_spy(store.aboutToRemoveRow)
+    about_to_insert_spy = make_spy(store.rowsAboutToBeInserted)
+    about_to_remove_spy = make_spy(store.rowsAboutToBeRemoved)
 
     store.replace(1, _comment("B2"), role)
 
@@ -65,8 +65,8 @@ def test_replace_data_changed_carries_exactly_the_mutated_role(store, make_spy, 
     assert data_changed_spy.at(0, 0).row() == 1
     assert data_changed_spy.at(0, 1).row() == 1
     assert data_changed_spy.at(0, 2) == [role]
-    assert insert_spy.count() == 0
-    assert remove_spy.count() == 0
+    assert about_to_insert_spy.count() == 0
+    assert about_to_remove_spy.count() == 0
     assert _comments_in(store) == ["A", "B2", "C"]
 
 
@@ -74,14 +74,14 @@ def test_move_replace_when_source_equals_destination_only_changes_data(store, ma
     _seed(store, ["C0", "C1", "C2"])
     moved_spy = make_spy(store.rowsMoved)
     data_changed_spy = make_spy(store.dataChanged)
-    insert_spy = make_spy(store.aboutToInsertRow)
-    remove_spy = make_spy(store.aboutToRemoveRow)
+    about_to_insert_spy = make_spy(store.rowsAboutToBeInserted)
+    about_to_remove_spy = make_spy(store.rowsAboutToBeRemoved)
 
     store.move_replace(1, 1, _comment("NEW"), Role.TYPE)
 
     assert moved_spy.count() == 0
-    assert insert_spy.count() == 0
-    assert remove_spy.count() == 0
+    assert about_to_insert_spy.count() == 0
+    assert about_to_remove_spy.count() == 0
     assert data_changed_spy.count() == 1
     assert data_changed_spy.at(0, 0).row() == 1
     assert data_changed_spy.at(0, 1).row() == 1
@@ -110,8 +110,8 @@ def test_move_replace_moves_across_rows(store, make_spy, case: _MoveReplaceCase)
     _seed(store, ["C0", "C1", "C2", "C3", "C4"])
     moved_spy = make_spy(store.rowsMoved)
     data_changed_spy = make_spy(store.dataChanged)
-    insert_spy = make_spy(store.aboutToInsertRow)
-    remove_spy = make_spy(store.aboutToRemoveRow)
+    about_to_insert_spy = make_spy(store.rowsAboutToBeInserted)
+    about_to_remove_spy = make_spy(store.rowsAboutToBeRemoved)
 
     store.move_replace(case.src, case.dst, _comment("NEW"), Role.COMMENT)
 
@@ -127,8 +127,8 @@ def test_move_replace_moves_across_rows(store, make_spy, case: _MoveReplaceCase)
     assert data_changed_spy.at(0, 1).row() == case.dst
     assert data_changed_spy.at(0, 2) == [Role.COMMENT]
 
-    assert insert_spy.count() == 0
-    assert remove_spy.count() == 0
+    assert about_to_insert_spy.count() == 0
+    assert about_to_remove_spy.count() == 0
     assert _comments_in(store) == case.order
 
 
@@ -139,8 +139,6 @@ def test_reset_emits_a_single_model_reset_with_no_per_row_signals(store, make_sp
     inserted_spy = make_spy(store.rowsInserted)
     removed_spy = make_spy(store.rowsRemoved)
     data_changed_spy = make_spy(store.dataChanged)
-    insert_spy = make_spy(store.aboutToInsertRow)
-    remove_spy = make_spy(store.aboutToRemoveRow)
 
     store.reset([store.mint(_comment("X")), store.mint(_comment("Y"))])
 
@@ -149,8 +147,6 @@ def test_reset_emits_a_single_model_reset_with_no_per_row_signals(store, make_sp
     assert inserted_spy.count() == 0
     assert removed_spy.count() == 0
     assert data_changed_spy.count() == 0
-    assert insert_spy.count() == 0
-    assert remove_spy.count() == 0
     assert _comments_in(store) == ["X", "Y"]
 
 
