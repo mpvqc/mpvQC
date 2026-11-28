@@ -98,6 +98,12 @@ def test_the_model_offers_the_three_preferences_in_order(make_model):
     ]
 
 
+def test_a_row_has_no_children(make_model):
+    model = make_model()
+
+    assert model.rowCount(model.index(0)) == 0
+
+
 def test_every_row_is_captioned(make_model):
     model = make_model()
 

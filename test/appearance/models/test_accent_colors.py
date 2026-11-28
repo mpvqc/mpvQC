@@ -69,6 +69,12 @@ def test_rowcount_reflects_the_preferences_palette_family(make_model):
     assert make_model(DARK).rowCount() == 4
 
 
+def test_a_row_has_no_children(make_model):
+    model = make_model(LIGHT)
+
+    assert model.rowCount(model.index(0)) == 0
+
+
 def test_falling_back_to_system_empties_the_model(make_model):
     model = make_model(DARK)
 
@@ -92,7 +98,10 @@ def test_the_rows_carry_the_preferences_accents_and_preview_colors(make_model, c
 
 def test_switching_between_equal_sized_families_repaints_every_row(qt_app, equal_sized_catalog, make_model, make_spy):
     model = make_model(LIGHT)
-    spy = make_spy(model.dataChanged)
+    data_changed_spy = make_spy(model.dataChanged)
+    rows_inserted_spy = make_spy(model.rowsInserted)
+    rows_removed_spy = make_spy(model.rowsRemoved)
+    model_reset_spy = make_spy(model.modelReset)
 
     model.set_preference(DARK)
 
@@ -104,9 +113,12 @@ def test_switching_between_equal_sized_families_repaints_every_row(qt_app, equal
 
     assert accents == [palette.accent_color.identifier for palette in palettes]
     assert preview_colors == [palette.row_selected for palette in palettes]
-    assert spy.count() == 1
-    assert spy.at(0, 0).row() == 0
-    assert spy.at(0, 1).row() == 1
+    assert data_changed_spy.count() == 1
+    assert data_changed_spy.at(0, 0).row() == 0
+    assert data_changed_spy.at(0, 1).row() == 1
+    assert rows_inserted_spy.count() == 0
+    assert rows_removed_spy.count() == 0
+    assert model_reset_spy.count() == 0
 
 
 def test_setting_the_same_preference_changes_nothing(qt_app, make_model, make_spy):

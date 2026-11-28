@@ -28,4 +28,5 @@ def test_non_portable(tmp_path):
     assert service.dir_backup == service.dir_config / "backups"
     assert service.dir_logs == service.dir_config / "logs"
     assert service.dir_screenshots == service.dir_config / "screenshots"
+    assert service.dir_export_templates == service.dir_config / "export-templates"
     assert service.file_log == service.dir_config / "logs" / "mpvQC.log"

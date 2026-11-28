@@ -21,17 +21,23 @@ def configure_injections(common_bindings_with, internationalization_service):
     common_bindings_with(custom_bindings)
 
 
-def _identifiers(model: MpvqcLanguageModel) -> list[str]:
-    return [model.data(model.index(row, 0), LanguageModelBackend.IdentifierRole) for row in range(model.rowCount())]
+RESORTED = ("en-US", "de-DE", "es-MX")
+
+
+def _resorted_identifiers(model: MpvqcLanguageModel) -> list[str]:
+    identifiers = (
+        model.data(model.index(row, 0), LanguageModelBackend.IdentifierRole) for row in range(model.rowCount())
+    )
+    return [identifier for identifier in identifiers if identifier in RESORTED]
 
 
 def test_resorts_when_the_ui_language_changes(qt_app, internationalization_service) -> None:
     internationalization_service.retranslate(qt_app, "en-US")
     model = MpvqcLanguageModel()
-    english_order = _identifiers(model)
+    english_order = _resorted_identifiers(model)
 
-    internationalization_service.retranslate(qt_app, "de-DE")
-    german_order = _identifiers(model)
+    internationalization_service.retranslate(qt_app, "es-MX")
+    spanish_order = _resorted_identifiers(model)
 
-    assert english_order.index("en-US") < english_order.index("de-DE")
-    assert german_order.index("de-DE") < german_order.index("en-US")
+    assert english_order == ["en-US", "de-DE", "es-MX"]
+    assert spanish_order == ["de-DE", "es-MX", "en-US"]
