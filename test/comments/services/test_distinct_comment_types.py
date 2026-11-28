@@ -28,7 +28,7 @@ def test_reports_distinct_types_of_document(make_comments):
 
 class MutationCase(NamedTuple):
     name: str
-    mutate: Callable[[CommentsService], None]
+    mutate: Callable[[CommentsService], object]
 
 
 @pytest.mark.parametrize(
@@ -57,6 +57,10 @@ class MutationCase(NamedTuple):
         MutationCase(
             name="remove-one-of-several-carriers",
             mutate=lambda c: c.remove_row(1),
+        ),
+        MutationCase(
+            name="remove-every-carrier",
+            mutate=lambda c: (c.remove_row(1), c.remove_row(1)),
         ),
         MutationCase(
             name="import",

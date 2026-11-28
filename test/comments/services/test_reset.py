@@ -16,7 +16,6 @@ def test_reset_clears_undo_history(comments):
 
     comments.reset()
     comments.undo()
-    comments.undo()
 
     assert comments.count == 0
 

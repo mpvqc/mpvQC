@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from types import SimpleNamespace
+from typing import NamedTuple
 from unittest.mock import Mock
 
 import pytest
@@ -42,6 +43,14 @@ def test_empty_query_returns_no_query(engine):
     assert _search(engine, "") == NoQuery()
 
 
+def test_empty_query_forgets_previous_query(engine, selection):
+    _search(engine, "match")
+    _search(engine, "")
+    selection.select(2)
+
+    assert _search(engine, "match") == Found(index=0, current=1, total=3)
+
+
 def test_no_match_returns_no_matches(engine):
     assert _search(engine, "miss") == NoMatches()
 
@@ -79,9 +88,25 @@ def test_next_wraps_forward(engine, selection):
     assert result == Found(index=1, current=1, total=3)
 
 
-def test_previous_wraps_backward(engine, selection):
-    engine.search("wrap", include_current_row=True, top_down=True)
-    selection.select(1)
-    result = engine.search("wrap", include_current_row=False, top_down=False)
+class PreviousCase(NamedTuple):
+    name: str
+    query: str
+    selected: int
+    expected: Found
 
-    assert result == Found(index=5, current=3, total=3)
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        PreviousCase(name="wraps backward", query="wrap", selected=1, expected=Found(index=5, current=3, total=3)),
+        PreviousCase(name="from a hit", query="match", selected=2, expected=Found(index=0, current=1, total=3)),
+        PreviousCase(name="from between hits", query="match", selected=3, expected=Found(index=2, current=2, total=3)),
+    ],
+    ids=lambda case: case.name,
+)
+def test_previous_lands_on_the_hit_before_the_selection(engine, selection, case: PreviousCase):
+    engine.search(case.query, include_current_row=True, top_down=True)
+    selection.select(case.selected)
+    result = engine.search(case.query, include_current_row=False, top_down=False)
+
+    assert result == case.expected
