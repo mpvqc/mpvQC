@@ -2,6 +2,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import weakref
 from typing import TYPE_CHECKING
 from unittest.mock import MagicMock, patch
 
@@ -76,6 +77,21 @@ def test_application_configured(
     load_application_fonts_mock.assert_called_once()
     prepare_app_data_mock.assert_called_once_with(application_paths)
     retranslate_mock.assert_called_once()
+
+
+def test_configured_application_has_a_window_icon(qt_app, prepare_app_data_mock, load_application_fonts_mock):
+    qt_app.configure()
+
+    assert qt_app.windowIcon().pixmap(64).isNull() is False
+
+
+def test_about_to_quit_releases_the_engine(qt_app, prepare_app_data_mock, load_application_fonts_mock):
+    qt_app.configure()
+    engine = weakref.ref(qt_app._engine)
+
+    qt_app.aboutToQuit.emit()
+
+    assert engine() is None
 
 
 def test_language_change_triggers_retranslation(qt_app, prepare_app_data_mock, retranslate_mock, i18n_settings_service):

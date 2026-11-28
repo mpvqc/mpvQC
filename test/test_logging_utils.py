@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 import logging
+import re
 import sys
 from typing import NamedTuple
 
@@ -78,24 +79,22 @@ def test_logger_name_from(case: LoggerNameCase):
     assert logger_name_from(case.raw) == case.expected
 
 
-class FormatterColorCase(NamedTuple):
-    name: str
-    colored: bool
-    expect_ansi: bool
+@pytest.fixture
+def info_record() -> logging.LogRecord:
+    return logging.LogRecord("mpvqc", logging.INFO, "path", 1, "the message", None, None)
 
 
-@pytest.mark.parametrize(
-    "case",
-    [
-        FormatterColorCase(name="colored emits ansi escapes", colored=True, expect_ansi=True),
-        FormatterColorCase(name="plain has no ansi escapes", colored=False, expect_ansi=False),
-    ],
-    ids=lambda case: case.name,
-)
-def test_formatter_color(case: FormatterColorCase):
-    formatter = MpvqcFormatter(colored=case.colored)
-    record = logging.LogRecord("mpvqc", logging.INFO, "path", 1, "the message", None, None)
-    assert ("\033[" in formatter.format(record)) == case.expect_ansi
+def test_colored_formatter_emits_ansi_escapes(info_record):
+    formatter = MpvqcFormatter(colored=True)
+
+    assert "\033[" in formatter.format(info_record)
+
+
+def test_plain_formatter_writes_the_bare_line(info_record):
+    formatter = MpvqcFormatter(colored=False)
+    timestamp = formatter.formatTime(info_record)
+
+    assert formatter.format(info_record) == f"{timestamp} | INFO     | mpvqc:1 | the message"
 
 
 def test_formatter_appends_exception_traceback():
@@ -136,8 +135,7 @@ def test_attach_file_logging_writes_plain_records(tmp_path, isolated_root_logger
         handler.flush()
 
     content = log_file.read_text(encoding="utf-8")
-    assert "hello-from-file-test" in content
-    assert "\033[" not in content
+    assert re.fullmatch(r"[\d-]+ [\d:,]+ \| INFO     \| mpvqc\.filetest:\d+ \| hello-from-file-test\n", content)
 
 
 @pytest.fixture
