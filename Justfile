@@ -154,6 +154,11 @@ test-qml JOBS='auto':
 test-qml-debug TARGET:
     uv run -m testqml.main --target '{{ TARGET }}'
 
+# Run the app inside a nested GNOME Shell
+[group('run')]
+run-in-nested-gnome *ARGS:
+    bash build-aux/run-in-nested-gnome.sh {{ ARGS }}
+
 # Lint QML files
 [group('lint')]
 @lint-qml: build-develop
