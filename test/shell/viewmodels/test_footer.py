@@ -218,7 +218,9 @@ def test_video_loaded_fold(make_view_model, player_handle, spy_notifies):
 
 
 def test_percent_pos_fold(make_view_model, player_handle, spy_notifies):
+    player_handle.update(percent_pos=7.0)
     view_model = make_view_model()
+    assert view_model.percentText == "7%"
     spies = spy_notifies(view_model)
 
     player_handle.update(percent_pos=42.0)

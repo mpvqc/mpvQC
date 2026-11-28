@@ -2,6 +2,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+import sys
 from typing import NamedTuple
 
 import pytest
@@ -333,3 +334,29 @@ class KeyCommandCase(NamedTuple):
 def test_key_command(expected: str | None, key: Keys | None, modifiers: Modifiers) -> None:
     event = QKeyEvent(QEvent.Type.KeyPress, key.value if key else 0, modifiers)
     assert key_command(Keys(event.key()), event.modifiers()) == expected
+
+
+CTRL_ALT = Modifiers.ControlModifier | Modifiers.AltModifier
+
+
+class PlatformKeyCommandCase(NamedTuple):
+    platform: str
+    expected: str
+    key: Keys
+    modifiers: Modifiers
+
+
+@pytest.mark.parametrize(
+    "case",
+    [
+        PlatformKeyCommandCase(platform="win32", expected="ctrl+alt+0", key=Keys.Key_0, modifiers=CTRL_ALT),
+        PlatformKeyCommandCase(platform="win32", expected="@", key=Keys.Key_At, modifiers=CTRL_ALT),
+        PlatformKeyCommandCase(platform="linux", expected="ctrl+alt+0", key=Keys.Key_0, modifiers=CTRL_ALT),
+        PlatformKeyCommandCase(platform="linux", expected="ctrl+alt+@", key=Keys.Key_At, modifiers=CTRL_ALT),
+    ],
+    ids=lambda case: f"{case.platform} {case.expected}",
+)
+def test_key_command_on_platform(monkeypatch: pytest.MonkeyPatch, case: PlatformKeyCommandCase) -> None:
+    monkeypatch.setattr(sys, "platform", case.platform)
+
+    assert key_command(case.key, case.modifiers) == case.expected

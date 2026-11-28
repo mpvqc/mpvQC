@@ -234,6 +234,8 @@ class DimensionsCase(NamedTuple):
         DimensionsCase(width=0, height=0, expected=False),
         DimensionsCase(width=1920, height=0, expected=False),
         DimensionsCase(width=0, height=1080, expected=False),
+        DimensionsCase(width=1, height=1080, expected=True),
+        DimensionsCase(width=1920, height=1, expected=True),
         DimensionsCase(width=1920, height=1080, expected=True),
     ],
 )

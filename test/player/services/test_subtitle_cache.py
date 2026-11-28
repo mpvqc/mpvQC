@@ -66,12 +66,8 @@ def test_video_with_subs_flushes_after_file_loaded(player_handle, player_service
     player_service.open_media(video=VIDEO, subtitles=SUBTITLES)
     push_file_loaded()
 
-    loadfile_calls = player_handle.commands_named("loadfile")
-    sub_add_calls = player_handle.commands_named("sub-add")
-    assert len(loadfile_calls) == 1
-    assert Path(loadfile_calls[0][1]) == VIDEO
-    assert len(sub_add_calls) == 1
-    assert Path(sub_add_calls[0][1]) == SUBTITLE
+    assert player_handle.commands_named("loadfile") == [("loadfile", str(VIDEO), "replace")]
+    assert player_handle.commands_named("sub-add") == [("sub-add", str(SUBTITLE), "select")]
 
 
 def test_same_video_reloads_and_flushes_subs(player_handle, player_service, push_property, push_file_loaded):
@@ -88,8 +84,6 @@ def test_a_failed_load_takes_its_subs_with_it(player_handle, player_service, pus
     player_service.open_media(video=VIDEO, subtitles=SUBTITLES)
     push_file_load_failed()
 
-    player_service.open_media(video=OTHER_VIDEO, subtitles=())
     push_file_loaded()
 
-    assert len(player_handle.commands_named("loadfile")) == 2
-    assert not player_handle.commands_named("sub-add")
+    assert not attached(player_handle)
