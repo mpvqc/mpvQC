@@ -19,6 +19,13 @@ def test_translation_override_works(qt_app, internationalization_service):
     assert qt_app.translate("QPlatformTheme", "Reset") == "Restablecer"
 
 
+def test_translation_override_is_dropped_for_a_language_without_one(qt_app, internationalization_service):
+    internationalization_service.retranslate(qt_app, "es-MX")
+    internationalization_service.retranslate(qt_app, "en-US")
+
+    assert qt_app.translate("QPlatformTheme", "Reset") == "Reset"
+
+
 class LocaleCase(NamedTuple):
     name: str
     language_code: str
