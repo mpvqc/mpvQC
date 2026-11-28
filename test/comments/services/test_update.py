@@ -77,11 +77,32 @@ _RETIME_CASES = [
         expected_order=["Word 4", "Word 1", "Word 2", "Word 3", "Word 5"],
     ),
     _RetimeCase(
+        name="move second row to head",
+        src_row=1,
+        new_time=-5,
+        expected_dst_row=0,
+        expected_order=["Word 2", "Word 1", "Word 3", "Word 4", "Word 5"],
+    ),
+    _RetimeCase(
+        name="move up one place mid-table",
+        src_row=3,
+        new_time=7,
+        expected_dst_row=2,
+        expected_order=["Word 1", "Word 2", "Word 4", "Word 3", "Word 5"],
+    ),
+    _RetimeCase(
         name="move to tail",
         src_row=1,
         new_time=999,
         expected_dst_row=4,
         expected_order=["Word 1", "Word 3", "Word 4", "Word 5", "Word 2"],
+    ),
+    _RetimeCase(
+        name="move second-to-last row to tail",
+        src_row=3,
+        new_time=999,
+        expected_dst_row=4,
+        expected_order=["Word 1", "Word 2", "Word 3", "Word 5", "Word 4"],
     ),
 ]
 

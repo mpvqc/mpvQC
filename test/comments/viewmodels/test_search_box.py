@@ -72,6 +72,13 @@ class OutcomeCase(NamedTuple):
             highlighted_index=4,
         ),
         OutcomeCase(
+            name="two matches set has-multiple",
+            outcome=Found(index=1, current=2, total=2),
+            label="2/2",
+            has_multiple=True,
+            highlighted_index=1,
+        ),
+        OutcomeCase(
             name="several matches render current over total and set has-multiple",
             outcome=Found(index=2, current=3, total=5),
             label="3/5",
@@ -102,7 +109,7 @@ def test_outcome_maps_to_state(case, view_model, comments_service_mock, make_spy
     view_model.search("query")
 
     assert view_model.statusLabel == case.label
-    assert view_model.hasMultipleResults == case.has_multiple
+    assert view_model.hasMultipleResults is case.has_multiple
     if case.highlighted_index is None:
         assert highlight_spy.count() == 0
     else:
@@ -148,6 +155,11 @@ def test_status_label_and_has_multiple_emit_only_on_change(view_model, comments_
     view_model.selectNext()
     assert status_spy.count() == 2
     assert has_multiple_spy.count() == 1
+
+    comments_service_mock.returning(NoQuery())
+    view_model.search("")
+    assert status_spy.count() == 3
+    assert has_multiple_spy.count() == 2
 
 
 def test_highlight_fires_on_every_found_including_repeats(view_model, comments_service_mock, make_spy):
