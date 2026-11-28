@@ -134,6 +134,42 @@ def test_window_title_changed(
 
     shell_settings_service.window_title_format = WindowTitleFormat.FILE_NAME
     assert spy.count() == 1
+    assert spy.at(0, 0) == "test_video.mp4"
+    assert view_model.windowTitle == "test_video.mp4"
+
+
+def test_window_title_follows_file_name_under_file_name_format(
+    view_model,
+    player_handle,
+    shell_settings_service,
+    make_spy,
+):
+    shell_settings_service.window_title_format = WindowTitleFormat.FILE_NAME
+    player_handle.load_video("/videos/first.mp4")
+    spy = make_spy(view_model.windowTitleChanged)
+
+    player_handle.load_video("/videos/second.mp4")
+
+    assert spy.count() == 1
+    assert spy.at(0, 0) == "second.mp4"
+    assert view_model.windowTitle == "second.mp4"
+
+
+def test_window_title_follows_path_under_file_path_format(
+    view_model,
+    player_handle,
+    shell_settings_service,
+    make_spy,
+):
+    shell_settings_service.window_title_format = WindowTitleFormat.FILE_PATH
+    player_handle.load_video("/videos/first.mp4")
+    spy = make_spy(view_model.windowTitleChanged)
+
+    player_handle.load_video("/videos/second.mp4")
+
+    assert spy.count() == 1
+    assert spy.at(0, 0) == "/videos/second.mp4"
+    assert view_model.windowTitle == "/videos/second.mp4"
 
 
 def test_initial_snapshot_reads_services_at_construction(

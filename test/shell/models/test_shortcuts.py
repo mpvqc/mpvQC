@@ -99,11 +99,17 @@ def test_sequences_role_exposes_text_and_icon_keys(qt_app) -> None:
     assert sequences == [[{"icon": "backspace"}], [{"text": "Delete"}]]
 
 
+def _categories(model: MpvqcShortcutsModel) -> list[str]:
+    return [model.data(model.index(row, 0), ShortcutsModelBackend.CategoryRole) for row in range(model.rowCount())]
+
+
+def test_category_role_names_a_category_for_every_shortcut(qt_app) -> None:
+    categories = _categories(MpvqcShortcutsModel())
+    assert all(isinstance(category, str) and category for category in categories)
+
+
 def test_categories_form_contiguous_blocks(qt_app) -> None:
-    model = MpvqcShortcutsModel()
-    categories = [
-        model.data(model.index(row, 0), ShortcutsModelBackend.CategoryRole) for row in range(model.rowCount())
-    ]
+    categories = _categories(MpvqcShortcutsModel())
     blocks = [category for category, _ in groupby(categories)]
     assert len(blocks) == len(set(blocks)), "non-contiguous category would render a duplicate section header"
 

@@ -2,7 +2,7 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, override
 from unittest.mock import MagicMock
 
 import pytest
@@ -14,6 +14,7 @@ from mpvqc.shell.services import QuitService
 
 if TYPE_CHECKING:
     import inject
+    from PySide6.QtGui import QCloseEvent
 
 
 @pytest.fixture
@@ -30,9 +31,19 @@ def configure_inject(common_bindings_with, player_service_mock, session_service)
     common_bindings_with(custom_bindings)
 
 
+class CloseCountingWindow(QWindow):
+    def __init__(self) -> None:
+        super().__init__()
+        self.close_events = 0
+
+    @override
+    def closeEvent(self, event: QCloseEvent) -> None:
+        self.close_events += 1
+
+
 @pytest.fixture
 def window(qt_app):
-    window = QWindow()
+    window = CloseCountingWindow()
     window.show()
     assert window.isVisible()
     yield window
@@ -48,6 +59,7 @@ def test_saved_document_closes_window(window, configure_session, player_service_
     assert window.close() is True
 
     assert not window.isVisible()
+    assert window.close_events == 1
     player_service_mock.terminate.assert_called_once_with()
     assert spy.count() == 0
 
@@ -61,6 +73,7 @@ def test_unsaved_document_keeps_window_open(window, configure_session, player_se
     assert window.close() is False
 
     assert window.isVisible()
+    assert window.close_events == 0
     assert spy.count() == 1
     player_service_mock.terminate.assert_not_called()
 
