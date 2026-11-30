@@ -18,7 +18,7 @@ Loader {
     readonly property url inScenePlayer: Qt.resolvedUrl("MpvqcInScenePlayerWrapper.qml")
     readonly property url stubPlayer: Qt.resolvedUrl("MpvqcPlayerStub.qml")
 
-    signal addNewCommentMenuRequested
+    signal newCommentRequested
     signal toggleFullScreenRequested
 
     source: isTestMode ? stubPlayer : MpvqcPlatform.embedsNativePlayer ? embeddedPlayer : inScenePlayer
@@ -28,7 +28,7 @@ Loader {
         objectName: "playerInputArea"
         anchors.fill: parent
 
-        onAddNewCommentMenuRequested: root.addNewCommentMenuRequested()
+        onNewCommentRequested: root.newCommentRequested()
         onToggleFullScreenRequested: root.toggleFullScreenRequested()
         onWindowActivationRequested: Window.window.requestActivate()
 

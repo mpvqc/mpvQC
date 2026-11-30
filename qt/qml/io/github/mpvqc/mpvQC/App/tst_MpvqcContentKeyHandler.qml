@@ -35,9 +35,9 @@ TestCase {
     function test_emit_data(): list<var> {
         return [
             {
-                tag: "e_nomod_emits_open_menu",
+                tag: "e_nomod_emits_new_comment",
                 event: makeEvent(Qt.Key_E),
-                signalName: "openCommentMenuRequested"
+                signalName: "newCommentRequested"
             },
             {
                 tag: "f_nomod_emits_toggle_fs",
@@ -45,9 +45,9 @@ TestCase {
                 signalName: "toggleFullScreenRequested"
             },
             {
-                tag: "e_with_numlock_emits_open_menu",
+                tag: "e_with_numlock_emits_new_comment",
                 event: makeEvent(Qt.Key_E, Qt.KeypadModifier),
-                signalName: "openCommentMenuRequested"
+                signalName: "newCommentRequested"
             },
             {
                 tag: "f_with_numlock_emits_toggle_fs",
@@ -136,11 +136,11 @@ TestCase {
 
     function test_swallow(data): void {
         const control = makeControl();
-        const openMenuSpy = makeSpy(control, "openCommentMenuRequested");
+        const newCommentSpy = makeSpy(control, "newCommentRequested");
         const toggleFsSpy = makeSpy(control, "toggleFullScreenRequested");
         const forwardSpy = makeSpy(control, "forwardKeyToPlayerRequested");
         control.handleKeyPress(data.event);
-        compare(openMenuSpy.count, 0);
+        compare(newCommentSpy.count, 0);
         compare(toggleFsSpy.count, 0);
         compare(forwardSpy.count, 0);
         compare(data.event.accepted, true);
