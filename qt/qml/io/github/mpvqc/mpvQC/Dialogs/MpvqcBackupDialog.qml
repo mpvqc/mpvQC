@@ -75,26 +75,19 @@ MpvqcDialog {
                 Layout.bottomMargin: MpvqcConstants.dialogSectionSpacing
             }
 
-            Item {
-                id: _intervalFold
-
-                implicitHeight: root.viewModel.temporaryBackupEnabled ? _intervalCard.implicitHeight + MpvqcConstants.dialogSectionSpacing : 0
-                clip: true
-                enabled: root.viewModel.temporaryBackupEnabled
-                opacity: root.viewModel.temporaryBackupEnabled ? 1 : 0
+            MpvqcFold {
+                expanded: root.viewModel.temporaryBackupEnabled
 
                 Layout.fillWidth: true
-                Layout.preferredHeight: implicitHeight
 
                 MpvqcSectionCard {
-                    id: _intervalCard
                     objectName: "backupIntervalCard"
 
-                    width: parent.width
-                    height: implicitHeight
-                    visible: _intervalFold.height > 0
                     title: qsTranslate("BackupDialog", "Backup interval")
                     spacing: 0
+
+                    Layout.fillWidth: true
+                    Layout.bottomMargin: MpvqcConstants.dialogSectionSpacing
 
                     GridLayout {
                         columns: 3
@@ -124,23 +117,6 @@ MpvqcDialog {
                                 onClicked: root.viewModel.temporaryBackupInterval = modelData
                             }
                         }
-                    }
-                }
-
-                Behavior on implicitHeight {
-                    enabled: root.opened
-
-                    NumberAnimation {
-                        duration: 220
-                        easing.type: Easing.OutCubic
-                    }
-                }
-
-                Behavior on opacity {
-                    enabled: root.opened
-
-                    NumberAnimation {
-                        duration: 220
                     }
                 }
             }
