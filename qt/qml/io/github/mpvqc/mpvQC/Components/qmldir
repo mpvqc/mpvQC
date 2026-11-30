@@ -28,3 +28,4 @@ MpvqcSectionCard MpvqcSectionCard.qml
 MpvqcSpinBoxRow MpvqcSpinBoxRow.qml
 MpvqcSwitchRow MpvqcSwitchRow.qml
 MpvqcTextFieldRow MpvqcTextFieldRow.qml
+MpvqcTitleSwitch MpvqcTitleSwitch.qml

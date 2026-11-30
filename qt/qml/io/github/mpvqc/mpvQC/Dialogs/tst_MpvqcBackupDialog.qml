@@ -71,7 +71,7 @@ TestCase {
             compare(buttons.map(button => button.checked), seconds.map(value => value === seconds[index]));
         }
 
-        const toggle = findChild(dialog.contentItem, "backupEnabledSwitch");
+        const toggle = findChild(dialog.contentItem, "backupEnabledSwitch")?.toggle;
         const interval = findChild(dialog.contentItem, "backupIntervalCard");
         const enabled = findChild(dialog.contentItem, "backupEnabledCard");
         const location = findChild(dialog.contentItem, "backupLocationCard");
@@ -101,7 +101,7 @@ TestCase {
 
     function test_rapidTogglesPreserveUnmatchedInterval(): void {
         const dialog = makeControl();
-        const toggle = findChild(dialog.contentItem, "backupEnabledSwitch");
+        const toggle = findChild(dialog.contentItem, "backupEnabledSwitch")?.toggle;
         const interval = findChild(dialog.contentItem, "backupIntervalCard");
         verify(toggle && interval);
 
@@ -119,7 +119,7 @@ TestCase {
     function test_disabledPresetsLeaveKeyboardFocusToLocation(): void {
         const dialog = makeControl();
         const buttons = presets(dialog.contentItem);
-        const toggle = findChild(dialog.contentItem, "backupEnabledSwitch");
+        const toggle = findChild(dialog.contentItem, "backupEnabledSwitch")?.toggle;
         const location = findChild(dialog.contentItem, "backupOpenLocationButton");
         verify(toggle && location);
         buttons[0].forceActiveFocus();
