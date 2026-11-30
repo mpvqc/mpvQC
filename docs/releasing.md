@@ -148,6 +148,23 @@ only, on one floating desktop and one tiling compositor, both named at the top o
       file written where chosen
 - [ ] W Do: click through every menu → Expect: every entry opens what it names
 
+##### Comment types
+
+- [ ] W Do: open Options → Comment Type Settings..., turn "Use comment types" off → Expect: the list folds away
+- [ ] W Do: confirm with OK, restart, open the dialog again → Expect: the switch is still off
+- [ ] W Do: press `E` while a video plays → Expect: video pauses; a comment appears with its editor focused; no menu
+      opened
+- [ ] W Do: press `E` in fullscreen → Expect: app leaves fullscreen; the comment is there
+- [ ] W Do: right-click the video, once in the middle and once at its right edge → Expect: a menu with the single
+      entry "Add Comment" opens at the pointer and stays inside the window
+- [ ] W Do: look at the table holding only these comments → Expect: no type column
+- [ ] W Do: save, File → New QC Document, open the saved document → Expect: every comment is back; still no type
+      column
+- [ ] W Do: File → Open QC Document(s)…, add a document whose comments have other types → Expect: the type column
+      is back; the earlier comments read `Note`
+- [ ] W Do: turn "Use comment types" on again, confirm with OK, press `E` → Expect: the dialog lists the configured
+      types in their order; `E` opens the type menu
+
 #### 🐧 Linux desktop
 
 Name the desktop at the top of the list. Run every 🪟 item that is not about the Windows frame, DPI, taskbar or
@@ -229,8 +246,8 @@ Name the compositor at the top of the list. Run the same shared items as on the 
       the tile
 - [ ] T Do: hover the 8 px band inside the window edge → Expect: no resize cursor
 - [ ] T Do: resize the tile → Expect: video follows, no stale frame at the edges
-- [ ] T Do: make the tile narrower than ~420 px, open Options → Comment Types…, Export Settings…, Import Settings… →
-      Expect: dialogs shrink to the tile width; other dialogs usable
+- [ ] T Do: make the tile narrower than ~420 px, open Options → Comment Type Settings..., Export Settings…, Import
+      Settings… → Expect: dialogs shrink to the tile width; other dialogs usable
 - [ ] T Do: open a dialog, resize the tile → Expect: dialog stays inside
 - [ ] T Do: delete a 30-line comment in a small tile → Expect: confirmation fits with a scroll bar, buttons reachable
 - [ ] T Do: open each header menu and the footer dropdown → Expect: nothing bleeds outside the window
