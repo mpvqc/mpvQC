@@ -53,21 +53,13 @@ MpvqcDialog {
                 objectName: "backupEnabledCard"
 
                 title: qsTranslate("BackupDialog", "Backup enabled")
-                titleActions: Item {
-                    // Keep the full hit area without letting the control set the title row's height.
-                    implicitWidth: _enabledSwitch.implicitWidth
+                titleActions: MpvqcTitleSwitch {
+                    objectName: "backupEnabledSwitch"
 
-                    Switch {
-                        id: _enabledSwitch
-                        objectName: "backupEnabledSwitch"
+                    accessibleName: qsTranslate("BackupDialog", "Backup enabled")
+                    checked: root.viewModel.temporaryBackupEnabled
 
-                        anchors.centerIn: parent
-                        checked: root.viewModel.temporaryBackupEnabled
-
-                        Accessible.name: qsTranslate("BackupDialog", "Backup enabled")
-
-                        onToggled: root.viewModel.temporaryBackupEnabled = checked
-                    }
+                    onToggled: root.viewModel.temporaryBackupEnabled = checked
                 }
 
                 Layout.fillWidth: true
