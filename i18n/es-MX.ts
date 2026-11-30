@@ -690,6 +690,11 @@
         <source>Video Next to Comments</source>
         <translation>Video junto a los comentarios</translation>
     </message>
+    <message>
+        <source>Add Comment</source>
+        <extracomment>Menu on right click on the video, shown while comment types are not in use</extracomment>
+        <translation type="unfinished">Añadir comentario</translation>
+    </message>
 </context>
 <context>
     <name>MessageBoxes</name>

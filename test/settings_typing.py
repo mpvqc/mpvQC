@@ -34,3 +34,4 @@ def reads_keep_their_declared_types(
     assert_type(importing.last_directory_video, QUrl)
     assert_type(i18n.language, str)
     assert_type(comments.comment_types, list[str])
+    assert_type(comments.use_comment_types, bool)

@@ -26,6 +26,10 @@ Item {
         viewModel.addRow(commentType);
     }
 
+    function addNewCommentWithoutType(): void {
+        viewModel.addRowWithoutType();
+    }
+
     MpvqcCommentList {
         id: _commentList
 

@@ -690,6 +690,11 @@
         <source>About mpvQC...</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Add Comment</source>
+        <extracomment>Menu on right click on the video, shown while comment types are not in use</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
 </context>
 <context>
     <name>MessageBoxes</name>
