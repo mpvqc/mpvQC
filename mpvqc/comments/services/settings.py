@@ -6,12 +6,15 @@ from typing import TYPE_CHECKING, Self
 
 from PySide6.QtCore import QT_TRANSLATE_NOOP, QObject, Signal
 
-from mpvqc.settings import MISSING, Setting
+from mpvqc.settings import MISSING, Setting, read_bool
 
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from PySide6.QtCore import QSettings
+
+
+FALLBACK_COMMENT_TYPE = str(QT_TRANSLATE_NOOP("CommentTypes", "Note"))
 
 
 def default_comment_types() -> list[str]:
@@ -22,7 +25,7 @@ def default_comment_types() -> list[str]:
         str(QT_TRANSLATE_NOOP("CommentTypes", "Phrasing")),
         str(QT_TRANSLATE_NOOP("CommentTypes", "Timing")),
         str(QT_TRANSLATE_NOOP("CommentTypes", "Typeset")),
-        str(QT_TRANSLATE_NOOP("CommentTypes", "Note")),
+        FALLBACK_COMMENT_TYPE,
     ]
 
 
@@ -40,6 +43,7 @@ def _read_comment_types(stored: object, default: Callable[[], list[str]]) -> lis
 
 class CommentsSettingsService(QObject):
     comment_types_changed = Signal(list)
+    use_comment_types_changed = Signal(bool)
 
     def __init__(self, qsettings: QSettings, parent: QObject | None = None) -> None:
         super().__init__(parent)
@@ -53,4 +57,14 @@ class CommentsSettingsService(QObject):
         default=default_comment_types,
         decode=_read_comment_types,
         notify=_notify_comment_types,
+    )
+
+    def _notify_use_comment_types(self, in_use: bool) -> None:
+        self.use_comment_types_changed.emit(in_use)
+
+    use_comment_types: Setting[Self, bool] = Setting[Self, bool](
+        "Common/useCommentTypes",
+        default=lambda: True,
+        decode=read_bool,
+        notify=_notify_use_comment_types,
     )

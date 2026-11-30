@@ -119,3 +119,46 @@ def test_equal_comment_types_preserve_earlier_run_encoding(read_existing_setting
     assert store.contains("Common/commentTypes")
     assert store.value("Common/commentTypes") == original
     assert spy.count() == 0
+
+
+def test_use_comment_types_default_to_on(comments_settings_service):
+    assert comments_settings_service.use_comment_types is True
+
+
+def test_use_comment_types_signal_once_per_change(comments_settings_service, make_spy):
+    spy = make_spy(comments_settings_service.use_comment_types_changed)
+
+    comments_settings_service.use_comment_types = False
+    assert spy.count() == 1
+    assert spy.at(0, 0) is False
+
+    comments_settings_service.use_comment_types = False
+    assert spy.count() == 1
+
+    comments_settings_service.use_comment_types = True
+    assert spy.count() == 2
+    assert spy.at(1, 0) is True
+
+
+def test_use_comment_types_write_next_to_the_comment_types(comments_settings_service, ini_section):
+    comments_settings_service.comment_types = ["Translation"]
+    comments_settings_service.use_comment_types = False
+
+    common = ini_section("Common")
+    assert common["useCommentTypes"] == "false"
+    assert common["commentTypes"] == "Translation"
+
+
+@pytest.mark.parametrize(
+    ("stored", "expected"),
+    [
+        (True, True),
+        (False, False),
+        ("true", True),
+        ("false", False),
+    ],
+)
+def test_use_comment_types_read_native_and_text_booleans(comments_settings_service, qsettings, stored, expected):
+    qsettings.setValue("Common/useCommentTypes", stored)
+
+    assert comments_settings_service.use_comment_types is expected

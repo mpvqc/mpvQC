@@ -20,15 +20,21 @@ class MpvqcCommentNewCommentMenuViewModel(QObject):
     _settings = inject.attr(CommentsSettingsService)
 
     commentTypesChanged = Signal(list)
+    useCommentTypesChanged = Signal(bool)
 
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
         self._settings.comment_types_changed.connect(self.commentTypesChanged)
+        self._settings.use_comment_types_changed.connect(self.useCommentTypesChanged)
 
     # pyrefly: ignore [bad-argument-type]
     @Property("QStringList", notify=commentTypesChanged)
     def commentTypes(self) -> list[str]:
         return self._settings.comment_types
+
+    @Property(bool, notify=useCommentTypesChanged)
+    def useCommentTypes(self) -> bool:
+        return self._settings.use_comment_types
 
     @Slot(result=QPoint)
     def cursorPosition(self) -> QPoint:

@@ -77,6 +77,49 @@ def test_add_row_captures_exact_player_time(make_view_model, comments_service, p
     assert comment.time == 12345
 
 
+def test_add_row_pauses_the_player(make_view_model, player_handle):
+    vm = make_view_model(comments=[])
+    player_handle.set_property("pause", False)
+
+    vm.addRow("Translation")
+
+    assert player_handle.get_property("pause") is True
+
+
+def test_add_row_without_type_adds_a_note_at_the_exact_player_time(
+    make_view_model, comments_service, comments_settings_service, player_handle
+):
+    comments_settings_service.comment_types = ["Translation"]
+    player_handle.update(time_pos=12.3454)
+    vm = make_view_model(comments=[])
+
+    vm.addRowWithoutType()
+
+    assert comments_service.comments() == (Comment(time=12345, comment_type="Note", comment=""),)
+
+
+def test_add_row_without_type_pauses_the_player(make_view_model, player_handle):
+    vm = make_view_model(comments=[])
+    player_handle.set_property("pause", False)
+
+    vm.addRowWithoutType()
+
+    assert player_handle.get_property("pause") is True
+
+
+def test_add_row_without_type_reaches_quick_selection_and_edit(make_view_model, make_spy):
+    vm = make_view_model(comments=[])
+    quick_spy = make_spy(vm.quickSelectionRequested)
+    edit_spy = make_spy(vm.editCommentRequested)
+
+    vm.addRowWithoutType()
+
+    assert quick_spy.count() == 1
+    assert quick_spy.at(invocation=0, argument=0) == 0
+    assert edit_spy.count() == 1
+    assert edit_spy.at(invocation=0, argument=0) == 0
+
+
 @pytest.mark.parametrize(
     ("row", "expected"),
     [

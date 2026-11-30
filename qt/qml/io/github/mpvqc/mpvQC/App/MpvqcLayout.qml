@@ -35,6 +35,10 @@ Page {
         _mpvqcCommentTable.addNewComment(commentType);
     }
 
+    function addCommentWithoutType(): void {
+        _mpvqcCommentTable.addNewCommentWithoutType();
+    }
+
     function recalculateSizes(): void {
         _videoResizer.recalculateSizes();
     }

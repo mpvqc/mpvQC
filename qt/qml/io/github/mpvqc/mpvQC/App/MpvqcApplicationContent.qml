@@ -76,7 +76,7 @@ Item {
 
         onAppWindowSizeRequested: (width, height) => root.appWindowSizeRequested(width, height)
         onToggleFullScreenRequested: root.toggleFullScreenRequested()
-        onNewCommentRequested: _commentMenu.popup()
+        onNewCommentRequested: _commentMenu.requestByPointer()
     }
 
     MpvqcFileDropArea {
@@ -89,6 +89,11 @@ Item {
         onCommentTypeChosen: commentType => {
             root.disableFullScreenRequested();
             _layout.addComment(commentType);
+        }
+
+        onCommentWithoutTypeRequested: {
+            root.disableFullScreenRequested();
+            _layout.addCommentWithoutType();
         }
     }
 
@@ -114,7 +119,7 @@ Item {
     MpvqcContentKeyHandler {
         id: _keyHandler
 
-        onNewCommentRequested: _commentMenu.popup()
+        onNewCommentRequested: _commentMenu.requestByKey()
         onToggleFullScreenRequested: root.toggleFullScreenRequested()
         onForwardKeyToPlayerRequested: (key, modifiers) => root._playerViewModel.forwardKey(key, modifiers)
     }

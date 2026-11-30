@@ -11,6 +11,7 @@ from PySide6.QtQml import QmlElement
 
 from mpvqc.comments.models import CommentStore
 from mpvqc.comments.services import (
+    FALLBACK_COMMENT_TYPE,
     AnimatedSelection,
     CommentsService,
     CommentsSettingsService,
@@ -115,8 +116,13 @@ class MpvqcCommentTableViewModel(QObject):
         self._clipboard.setText(content)
         self.copiedToClipboard.emit(content)
 
+    @Slot()
+    def addRowWithoutType(self) -> None:
+        self.addRow(FALLBACK_COMMENT_TYPE)
+
     @Slot(str)
     def addRow(self, comment_type: str) -> None:
+        self._player.pause()
         time = round(self._player.exact_time_pos * MILLISECONDS_PER_SECOND)
         self._comments.add_row(time, comment_type)
 

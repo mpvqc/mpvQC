@@ -54,8 +54,7 @@ QtObject {
         }
 
         function _waitForNewCommentMenu(control: Item): QtObject {
-            const menu = root.suite.findChild(control, "newCommentMenu");
-            root.suite.verify(menu, "newCommentMenu not found");
+            const menu = root.find.newCommentMenu(control);
             root.suite.tryVerify(() => menu.opened);
             return menu;
         }
@@ -127,6 +126,12 @@ QtObject {
             return tv;
         }
 
+        function newCommentMenu(control: Item): QtObject {
+            const menu = root.suite.findChild(control, "newCommentMenu");
+            root.suite.verify(menu, "newCommentMenu not found");
+            return menu;
+        }
+
         function commentTextArea(control: Item): Item {
             return root.suite.findChild(control, "commentTextArea");
         }
@@ -180,6 +185,10 @@ QtObject {
 
         function commentTypeAt(control: Item, index: int, expected: string): void {
             root.suite.tryVerify(() => root.find.tableView(control).commentList.itemAtIndex(index)?.commentType === expected);
+        }
+
+        function commentTimeAt(control: Item, index: int, expected: int): void {
+            root.suite.tryVerify(() => root.find.tableView(control).commentList.itemAtIndex(index)?.time === expected);
         }
 
         function dialogOpened(control: Item, name: string): void {

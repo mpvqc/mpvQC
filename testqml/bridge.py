@@ -294,6 +294,14 @@ class MpvqcTestSettings(QObject):
     def commentTypes(self) -> list[str]:
         return list(inject.instance(CommentsSettingsService).comment_types)
 
+    @Slot(list)
+    def setCommentTypes(self, comment_types: list[str]) -> None:
+        inject.instance(CommentsSettingsService).comment_types = comment_types
+
+    @Slot(bool)
+    def setUseCommentTypes(self, in_use: bool) -> None:
+        inject.instance(CommentsSettingsService).use_comment_types = in_use
+
     @Slot(result=int)
     def loadFoundVideo(self) -> int:
         return inject.instance(ImportSettingsService).import_found_video.value

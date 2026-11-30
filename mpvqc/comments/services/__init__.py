@@ -12,6 +12,7 @@ from .search import NoQuery as NoQuery
 from .search import SearchOutcome as SearchOutcome
 from .selection import SelectionCell as SelectionCell
 from .service import CommentsService as CommentsService
+from .settings import FALLBACK_COMMENT_TYPE as FALLBACK_COMMENT_TYPE
 from .settings import CommentsSettingsService as CommentsSettingsService
 from .settings import default_comment_types as default_comment_types
 from .store import StoreItem as StoreItem
