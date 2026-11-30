@@ -21,7 +21,10 @@ from .time_format_policy import TimeFormatPolicyService as TimeFormatPolicyServi
 from .translator import reverse_translate_comment_type as reverse_translate_comment_type
 from .translator import translate_comment_type as translate_comment_type
 from .type_validator import validate_new_comment_type as validate_new_comment_type
+from .types_policy import CommentTypesPolicyInputs as CommentTypesPolicyInputs
+from .types_policy import CommentTypesPolicyProps as CommentTypesPolicyProps
 from .types_policy import CommentTypesPolicyService as CommentTypesPolicyService
+from .types_policy import derive_comment_types_policy_props as derive_comment_types_policy_props
 from .view_action import AnimatedSelection as AnimatedSelection
 from .view_action import NoViewAction as NoViewAction
 from .view_action import QuickSelection as QuickSelection
