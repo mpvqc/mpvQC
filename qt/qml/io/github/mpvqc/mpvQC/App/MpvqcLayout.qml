@@ -24,7 +24,7 @@ Page {
     readonly property real defaultSplitRatio: 0.4
 
     signal toggleFullScreenRequested
-    signal addNewCommentMenuRequested
+    signal newCommentRequested
     signal appWindowSizeRequested(width: int, height: int)
 
     function focusCommentTable(): void {
@@ -63,7 +63,7 @@ Page {
             SplitView.fillHeight: true
             SplitView.fillWidth: true
 
-            onAddNewCommentMenuRequested: root.addNewCommentMenuRequested()
+            onNewCommentRequested: root.newCommentRequested()
             onToggleFullScreenRequested: root.toggleFullScreenRequested()
         }
 

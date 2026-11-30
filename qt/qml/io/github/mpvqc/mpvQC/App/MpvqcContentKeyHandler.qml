@@ -7,7 +7,7 @@ import QtQuick
 QtObject {
     id: root
 
-    signal openCommentMenuRequested
+    signal newCommentRequested
     signal toggleFullScreenRequested
     signal forwardKeyToPlayerRequested(key: int, modifiers: int)
 
@@ -42,7 +42,7 @@ QtObject {
     function _handleE(event): void {
         if (_isNoModifier(event)) {
             if (!event.isAutoRepeat) {
-                root.openCommentMenuRequested();
+                root.newCommentRequested();
             }
             event.accepted = true;
             return;

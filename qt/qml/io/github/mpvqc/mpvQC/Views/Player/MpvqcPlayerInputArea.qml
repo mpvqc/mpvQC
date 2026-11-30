@@ -24,7 +24,7 @@ MouseArea {
         }
     }
 
-    signal addNewCommentMenuRequested
+    signal newCommentRequested
     signal toggleFullScreenRequested
     signal windowActivationRequested
 
@@ -67,7 +67,7 @@ MouseArea {
             root.middleMousePressed();
             break;
         case Qt.RightButton:
-            root.addNewCommentMenuRequested();
+            root.newCommentRequested();
             break;
         case Qt.BackButton:
             root.backMousePressed();

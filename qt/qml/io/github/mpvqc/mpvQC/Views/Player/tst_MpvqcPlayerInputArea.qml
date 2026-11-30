@@ -85,15 +85,15 @@ TestCase {
         compare(spy.count, 1);
     }
 
-    function test_rightClickEmitsAddNewCommentMenuRequestedAndNothingElse() {
+    function test_rightClickEmitsNewCommentRequestedAndNothingElse() {
         const control = makeControl();
-        const menuSpy = makeSpy(control, "addNewCommentMenuRequested");
+        const newCommentSpy = makeSpy(control, "newCommentRequested");
         const leftSpy = makeSpy(control, "leftMousePressed");
         const middleSpy = makeSpy(control, "middleMousePressed");
 
         mouseClick(control, 50, 50, Qt.RightButton);
 
-        compare(menuSpy.count, 1);
+        compare(newCommentSpy.count, 1);
         compare(leftSpy.count, 0);
         compare(middleSpy.count, 0);
     }
