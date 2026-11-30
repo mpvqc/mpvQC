@@ -99,6 +99,7 @@ ListView {
         scrollBarWidth: _scrollBar.visibleWidth
 
         searchQuery: root.searchQuery
+        typeColumnShown: root.viewModel.typeColumnShown
 
         onPlayButtonPressed: {
             root.selectRow(index);

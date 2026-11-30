@@ -54,13 +54,16 @@ here. Architecture vocabulary is not domain vocabulary: it lives in `docs/archit
 - **Distinct comment types**: the comment types the comments carry, each named once. Set by the comments alone:
   configuring a type does not put it in, and leaving one unconfigured does not keep it out.
 - **Displayable comment types**: the types the comment table may show: the types the user configured and the distinct
-  comment types together. The table reserves label space for all of them. The new-comment menu (configured types only,
-  while comment types are in use) and the edit-type menu (configured types plus the row's own type) show different sets
-  by design.
+  comment types together. The table reserves label space for all of them while it shows the type column. The new-comment
+  menu (configured types only, while comment types are in use) and the edit-type menu (configured types plus the row's
+  own type) show different sets by design.
 - **Comment types in use**: the setting that says whether the user gives each new comment a type. While it is off, a new
   comment is added without asking for a type.
 - **Fallback comment type**: the type a new comment carries while comment types are not in use. Every comment has a
   type, so a comment added without asking for one gets this one.
+- **Type column**: the part of each comment table row that names the comment's type. The table shows it while comment
+  types are in use, or while a distinct comment type differs from the fallback comment type. Otherwise every row would
+  name the same type, and the table hides it.
 - **Undo step**: one change to the comments that undo and redo move through as a unit.
 - **Step merge**: two undo steps becoming one, so a single undo takes both back. A step merges only when it continues
   the one before it: another change, or a move to a different comment, keeps the two apart.

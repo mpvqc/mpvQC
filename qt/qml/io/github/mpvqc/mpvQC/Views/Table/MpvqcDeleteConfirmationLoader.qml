@@ -20,6 +20,7 @@ Loader {
     property int commentIndex: -1
     property int commentTime: 0
     property string commentType: ""
+    property bool commentTypeShown: true
     property string commentText: ""
 
     signal closed
@@ -28,6 +29,8 @@ Loader {
         root.commentIndex = index;
         root.commentTime = time;
         root.commentType = commentType;
+        // Read once: accepting can hide the type column while the box is still closing
+        root.commentTypeShown = root.viewModel.typeColumnShown;
         root.commentText = commentText;
         root.active = true;
     }
@@ -104,7 +107,9 @@ Loader {
                         Label {
                             objectName: "deleteMetadata"
 
-                            text: `${MpvqcTableUtility.formatTime(root.commentTime)}  •  ${qsTranslate("CommentTypes", root.commentType)}`
+                            readonly property string time: MpvqcTableUtility.formatTime(root.commentTime)
+
+                            text: root.commentTypeShown ? `${time}  •  ${qsTranslate("CommentTypes", root.commentType)}` : time
                             textFormat: Text.PlainText
                             color: MpvqcAppearance.palette.hint
                             horizontalAlignment: Text.AlignLeft

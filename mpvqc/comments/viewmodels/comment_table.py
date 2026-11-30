@@ -15,6 +15,7 @@ from mpvqc.comments.services import (
     AnimatedSelection,
     CommentsService,
     CommentsSettingsService,
+    CommentTypesPolicyService,
     NoViewAction,
     QuickSelection,
     QuickSelectionAndEdit,
@@ -34,10 +35,12 @@ QML_IMPORT_MAJOR_VERSION = 1
 class MpvqcCommentTableViewModel(QObject):
     _comments = inject.attr(CommentsService)
     _comment_store = inject.attr(CommentStore)
+    _comment_types_policy = inject.attr(CommentTypesPolicyService)
     _player = inject.attr(PlayerService)
     _settings = inject.attr(CommentsSettingsService)
 
     commentTypesChanged = Signal(list)
+    typeColumnShownChanged = Signal(bool)
     videoDurationChanged = Signal(float)
 
     commentsAboutToBeImported = Signal()
@@ -54,6 +57,7 @@ class MpvqcCommentTableViewModel(QObject):
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
         self._settings.comment_types_changed.connect(self.commentTypesChanged)
+        self._comment_types_policy.type_column_shown_changed.connect(self.typeColumnShownChanged)
         self._player.duration_changed.connect(self.videoDurationChanged)
 
         self._clipboard = QGuiApplication.clipboard()
@@ -81,6 +85,10 @@ class MpvqcCommentTableViewModel(QObject):
     @Property("QStringList", notify=commentTypesChanged)
     def commentTypes(self) -> list[str]:
         return self._settings.comment_types
+
+    @Property(bool, notify=typeColumnShownChanged)
+    def typeColumnShown(self) -> bool:
+        return self._comment_types_policy.type_column_shown
 
     @Property(float, notify=videoDurationChanged)
     def videoDuration(self) -> float:

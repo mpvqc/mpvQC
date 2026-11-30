@@ -136,6 +136,12 @@ QtObject {
             return root.suite.findChild(control, "commentTextArea");
         }
 
+        function commentTypeLabel(control: Item, index: int): Item {
+            const delegate = tableView(control).commentList.itemAtIndex(index);
+            root.suite.verify(delegate, `row ${index} not found`);
+            return root.suite.findChild(delegate, "commentTypeLabel");
+        }
+
         function dialogLoader(control: Item): Item {
             return root.suite.findChild(control, "dialogLoader");
         }
@@ -189,6 +195,14 @@ QtObject {
 
         function commentTimeAt(control: Item, index: int, expected: int): void {
             root.suite.tryVerify(() => root.find.tableView(control).commentList.itemAtIndex(index)?.time === expected);
+        }
+
+        function typeColumnShown(control: Item, expected: bool): void {
+            const tableView = root.find.tableView(control);
+            root.suite.verify(tableView.commentCount > 0, "the type column shows on rows only");
+            for (let row = 0; row < tableView.commentCount; row++) {
+                root.suite.tryVerify(() => root.suite.findChild(tableView.commentList.itemAtIndex(row), "commentTypeLabel")?.visible === expected, root.suite.timeout, `row ${row} should ${expected ? "show" : "hide"} its type`);
+            }
         }
 
         function dialogOpened(control: Item, name: string): void {

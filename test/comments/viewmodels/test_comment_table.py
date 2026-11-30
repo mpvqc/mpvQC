@@ -158,6 +158,26 @@ def test_settings_change_reaches_comment_types(make_view_model, comments_setting
     assert settled == [["Only One"]]
 
 
+def test_type_column_shown_reaches_the_table(make_view_model, comments_settings_service, comments_service, make_spy):
+    vm = make_view_model(comments=[Comment(time=0, comment_type="Note", comment="text")])
+    spy = make_spy(vm.typeColumnShownChanged)
+    settled: list[bool] = []
+    vm.typeColumnShownChanged.connect(lambda _: settled.append(vm.typeColumnShown))
+    assert vm.typeColumnShown is True
+
+    comments_settings_service.use_comment_types = False
+
+    assert spy.count() == 1
+    assert spy.at(invocation=0, argument=0) is False
+    assert settled == [False]
+
+    comments_service.import_comments((Comment(time=1, comment_type="Spelling", comment="text"),))
+
+    assert spy.count() == 2
+    assert spy.at(invocation=1, argument=0) is True
+    assert settled == [False, True]
+
+
 def test_player_change_reaches_video_duration(make_view_model, player_handle, make_spy):
     vm = make_view_model(comments=[])
     spy = make_spy(vm.videoDurationChanged)

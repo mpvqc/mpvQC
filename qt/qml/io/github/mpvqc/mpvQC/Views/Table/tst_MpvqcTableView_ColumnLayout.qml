@@ -36,12 +36,14 @@ TestCase {
     }
 
     readonly property int columnGap: 28
+    readonly property int timeout: 2000
 
     // From play_arrow_rounded.svg: the tip is the quadratic from (16.362, 10.853) over (18, 12), furthest right at t = 0.5.
     readonly property real arrowPaintedLeft: 8
     readonly property real arrowPaintedRight: 17.181
 
     readonly property string shortType: "Spelling"
+    readonly property string fallbackType: "Note"
     readonly property string longType: "Considerably longer type"
     readonly property string pathologicalType: "A".repeat(400)
 
@@ -74,7 +76,7 @@ TestCase {
         MpvqcTableUtility.viewModel = _originalTimeFormatViewModel;
     }
 
-    function makeControl(component: Component, longFormat: bool, widestType = longType): MpvqcTableView {
+    function makeControl(component: Component, longFormat: bool, widestType = longType, otherType = shortType): MpvqcTableView {
         const host = createTemporaryObject(component, testCase) as AppFontHost;
         verify(host);
         _bridge.loadVideo({
@@ -88,7 +90,7 @@ TestCase {
             },
             {
                 "time": 62000,
-                "commentType": shortType,
+                "commentType": otherType,
                 "comment": "Comment 2"
             }
         ]);
@@ -251,6 +253,34 @@ TestCase {
         verify(_commentLabel(control, row).width > 100);
     }
 
+    function test_hiddenTypeColumnGivesItsWidthToComment_data(): list<var> {
+        return _layouts();
+    }
+
+    function test_hiddenTypeColumnGivesItsWidthToComment(data: var): void {
+        const control = makeControl(data.component, data.longFormat, fallbackType, fallbackType);
+        const row = 0;
+        const typeLabel = _typeLabel(control, row);
+        const commentLabel = _commentLabel(control, row);
+        tryVerify(() => typeLabel.visible);
+        _verifyFitsColumn(typeLabel);
+        const typeColumnWidth = typeLabel.width;
+        const commentWidthBesideType = commentLabel.width;
+        verify(typeColumnWidth > 0);
+
+        _settings.setUseCommentTypes(false);
+
+        tryVerify(() => !typeLabel.visible);
+        const freed = commentLabel.width - commentWidthBesideType;
+        verify(_bridge.nearlyEqual(freed, typeColumnWidth), `comment should gain ${typeColumnWidth}, not ${freed}`);
+
+        const arrowToTime = () => _gap(data.mirrored, _arrowPaintedSpan(control, row), _textLayoutSpan(control, _timeLabel(control, row)));
+        const timeToComment = () => _gap(data.mirrored, _textLayoutSpan(control, _timeLabel(control, row)), _textLayoutSpan(control, commentLabel));
+        // The row repositions its labels on the next polish
+        tryVerify(() => _bridge.nearlyEqual(timeToComment(), columnGap), timeout, `time → comment should be ${columnGap}, not ${timeToComment()}`);
+        verify(_bridge.nearlyEqual(arrowToTime(), columnGap), `arrow → time should be ${columnGap}, not ${arrowToTime()}`);
+    }
+
     function test_playButtonKeepsTouchTarget(): void {
         const control = makeControl(objectUnderTest, false);
         const button = _playButton(control, 0);
@@ -285,5 +315,9 @@ TestCase {
 
     MpvqcTestBridge {
         id: _bridge
+    }
+
+    MpvqcTestSettings {
+        id: _settings
     }
 }
