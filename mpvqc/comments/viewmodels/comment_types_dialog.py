@@ -9,11 +9,14 @@ from PySide6.QtCore import (
     QModelIndex,
     QObject,
     QStringListModel,
+    Signal,
     Slot,
 )
 from PySide6.QtQml import QmlElement
 
 from mpvqc.comments.services import (
+    FALLBACK_COMMENT_TYPE,
+    USE_COMMENT_TYPES_DEFAULT,
     CommentsSettingsService,
     default_comment_types,
     validate_new_comment_type,
@@ -24,14 +27,16 @@ QML_IMPORT_MAJOR_VERSION = 1
 
 
 class CommentTypeList:
-    _settings = inject.attr(CommentsSettingsService)
-
-    def __init__(self, parent: QObject) -> None:
-        self._model = QStringListModel(list(self._settings.comment_types), parent)
+    def __init__(self, comment_types: list[str], parent: QObject) -> None:
+        self._model = QStringListModel(comment_types, parent)
 
     @property
     def qt_model(self) -> QStringListModel:
         return self._model
+
+    @property
+    def comment_types(self) -> list[str]:
+        return self._model.stringList()
 
     def append(self, text: str) -> int:
         position = self._model.rowCount()
@@ -55,15 +60,34 @@ class CommentTypeList:
     def reset_to_defaults(self) -> None:
         self._model.setStringList(default_comment_types())
 
-    def save(self) -> None:
-        self._settings.comment_types = self._model.stringList()
-
 
 @QmlElement
 class MpvqcCommentTypesDialogViewModel(QObject):
+    _settings = inject.attr(CommentsSettingsService)
+
+    temporaryUseCommentTypesChanged = Signal(bool)
+
     def __init__(self, parent: QObject | None = None) -> None:
         super().__init__(parent)
-        self._items = CommentTypeList(self)
+        self._items = CommentTypeList(list(self._settings.comment_types), self)
+        self._temporary_use_comment_types = self._settings.use_comment_types
+
+    @Property(bool, notify=temporaryUseCommentTypesChanged)
+    def temporaryUseCommentTypes(self) -> bool:
+        return self._temporary_use_comment_types
+
+    @temporaryUseCommentTypes.setter
+    def temporaryUseCommentTypes(self, value: bool) -> None:
+        self._set_temporary_use_comment_types(value)
+
+    def _set_temporary_use_comment_types(self, value: bool) -> None:
+        if self._temporary_use_comment_types != value:
+            self._temporary_use_comment_types = value
+            self.temporaryUseCommentTypesChanged.emit(value)
+
+    @Property(str, constant=True, final=True)
+    def fallbackCommentType(self) -> str:
+        return FALLBACK_COMMENT_TYPE
 
     @Property(QAbstractItemModel, constant=True, final=True)
     def commentTypesModel(self) -> QStringListModel:
@@ -87,8 +111,10 @@ class MpvqcCommentTypesDialogViewModel(QObject):
 
     @Slot()
     def save(self) -> None:
-        self._items.save()
+        self._settings.comment_types = self._items.comment_types
+        self._settings.use_comment_types = self._temporary_use_comment_types
 
     @Slot()
     def resetToDefaults(self) -> None:
         self._items.reset_to_defaults()
+        self._set_temporary_use_comment_types(USE_COMMENT_TYPES_DEFAULT)

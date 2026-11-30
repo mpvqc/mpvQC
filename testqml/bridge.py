@@ -298,6 +298,10 @@ class MpvqcTestSettings(QObject):
     def setCommentTypes(self, comment_types: list[str]) -> None:
         inject.instance(CommentsSettingsService).comment_types = comment_types
 
+    @Slot(result=bool)
+    def useCommentTypes(self) -> bool:
+        return inject.instance(CommentsSettingsService).use_comment_types
+
     @Slot(bool)
     def setUseCommentTypes(self, in_use: bool) -> None:
         inject.instance(CommentsSettingsService).use_comment_types = in_use

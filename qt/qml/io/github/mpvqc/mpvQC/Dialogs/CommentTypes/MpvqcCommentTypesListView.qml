@@ -43,7 +43,7 @@ ListView {
     interactive: !reordering
     boundsBehavior: Flickable.StopAtBounds
     // The lifted row lives in its delegate, so no delegate may be released mid-drag.
-    cacheBuffer: Math.max(0, contentHeight)
+    cacheBuffer: count * MpvqcConstants.listRowHeight
 
     move: Transition {
         enabled: !_reorder.applyingMove

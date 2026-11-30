@@ -23,6 +23,7 @@ def comment_types():
 def settings_service_mock(comment_types):
     mock = MagicMock(spec_set=CommentsSettingsService)
     mock.comment_types = comment_types.copy()
+    mock.use_comment_types = True
     return mock
 
 
@@ -100,13 +101,62 @@ def test_move_no_op_on_invalid_input(view_model, comment_types, from_index, to_i
     assert view_model.commentTypesModel.stringList() == comment_types
 
 
-def test_save_writes_to_settings(view_model, settings_service_mock, comment_types):
+def test_fallback_comment_type_is_the_shipped_note(view_model):
+    assert view_model.fallbackCommentType == "Note"
+    assert view_model.fallbackCommentType in default_comment_types()
+
+
+@pytest.mark.parametrize("stored", [True, False])
+def test_switch_starts_at_the_stored_setting(settings_service_mock, stored):
+    settings_service_mock.use_comment_types = stored
+    view_model = MpvqcCommentTypesDialogViewModel()
+    assert view_model.temporaryUseCommentTypes is stored
+
+
+def test_switch_notifies_once_per_change(view_model, make_spy):
+    spy = make_spy(view_model.temporaryUseCommentTypesChanged)
+
+    view_model.setProperty("temporaryUseCommentTypes", False)
+    view_model.setProperty("temporaryUseCommentTypes", False)
+
+    assert spy.count() == 1
+    assert spy.at(0, 0) is False
+    assert view_model.temporaryUseCommentTypes is False
+
+
+def test_toggling_the_switch_leaves_settings_and_draft_alone(view_model, settings_service_mock, comment_types):
     view_model.append("New Type")
+
+    view_model.setProperty("temporaryUseCommentTypes", False)
+    view_model.setProperty("temporaryUseCommentTypes", True)
+
+    assert view_model.commentTypesModel.stringList() == [*comment_types, "New Type"]
+    assert settings_service_mock.use_comment_types is True
+    assert settings_service_mock.comment_types == comment_types
+
+
+def test_save_writes_list_and_switch_to_settings(view_model, settings_service_mock, comment_types):
+    view_model.append("New Type")
+    view_model.setProperty("temporaryUseCommentTypes", False)
+
     view_model.save()
+
     assert settings_service_mock.comment_types == [*comment_types, "New Type"]
+    assert settings_service_mock.use_comment_types is False
 
 
-def test_reset_to_defaults_replaces_list(view_model):
+def test_reset_to_defaults_resets_list_and_switch_in_the_draft_only(
+    view_model, settings_service_mock, comment_types, make_spy
+):
     view_model.append("Garbage")
+    view_model.setProperty("temporaryUseCommentTypes", False)
+    settings_service_mock.use_comment_types = False
+    spy = make_spy(view_model.temporaryUseCommentTypesChanged)
+
     view_model.resetToDefaults()
+
     assert view_model.commentTypesModel.stringList() == default_comment_types()
+    assert view_model.temporaryUseCommentTypes is True
+    assert spy.count() == 1
+    assert settings_service_mock.comment_types == comment_types
+    assert not settings_service_mock.use_comment_types

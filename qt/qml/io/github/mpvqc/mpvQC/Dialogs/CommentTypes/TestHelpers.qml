@@ -91,6 +91,23 @@ QtObject {
         return find(dialog.contentItem, "commentTypesListView");
     }
 
+    function useTypesSwitch(dialog: Dialog): var {
+        return find(dialog.contentItem, "commentTypesUseSwitch").toggle;
+    }
+
+    function typesCard(dialog: Dialog): var {
+        return find(dialog.contentItem, "commentTypesCard");
+    }
+
+    function toggleUseTypes(dialog: Dialog): void {
+        const toggle = useTypesSwitch(dialog);
+        const expected = !toggle.checked;
+        suite.mouseClick(toggle);
+        suite.compare(toggle.checked, expected);
+        suite.tryCompare(typesCard(dialog), "visible", expected, 5000, `the types card should ${expected ? "unfold" : "fold away"}`);
+        suite.verify(suite.waitForPolish(dialog.contentItem.Window.window));
+    }
+
     function textField(dialog: Dialog): var {
         return find(dialog.contentItem, "commentTypeTextField");
     }

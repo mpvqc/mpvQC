@@ -15,6 +15,7 @@ if TYPE_CHECKING:
 
 
 FALLBACK_COMMENT_TYPE = str(QT_TRANSLATE_NOOP("CommentTypes", "Note"))
+USE_COMMENT_TYPES_DEFAULT = True
 
 
 def default_comment_types() -> list[str]:
@@ -64,7 +65,7 @@ class CommentsSettingsService(QObject):
 
     use_comment_types: Setting[Self, bool] = Setting[Self, bool](
         "Common/useCommentTypes",
-        default=lambda: True,
+        default=lambda: USE_COMMENT_TYPES_DEFAULT,
         decode=read_bool,
         notify=_notify_use_comment_types,
     )

@@ -8,6 +8,7 @@ import QtQuick
 import QtQuick.Layouts
 import QtTest
 
+import io.github.mpvqc.mpvQC.Python
 import io.github.mpvqc.mpvQC.Utility
 
 TestCase {
@@ -19,6 +20,7 @@ TestCase {
     visible: true
     when: windowShown
 
+    readonly property MpvqcTestBridge bridge: MpvqcTestBridge {}
     readonly property int expectedPadding: 20
 
     function makeControl(properties = {}): Item {
@@ -152,6 +154,50 @@ TestCase {
 
         compare(control.width - actionRight.x, testCase.expectedPadding);
         verify(titleLeft.x < actionRight.x - action.width);
+    }
+
+    function test_aTitleToolTipFollowsTheTitleText_data(): var {
+        return [
+            {
+                tag: "ltr",
+                mirrored: false
+            },
+            {
+                tag: "rtl",
+                mirrored: true
+            }
+        ];
+    }
+
+    function test_aTitleToolTipFollowsTheTitleText(data): void {
+        const control = makeControlWithTitleAction({
+            title: "Subtitles",
+            titleToolTip: "What subtitles are",
+            "LayoutMirroring.enabled": data.mirrored,
+            "LayoutMirroring.childrenInherit": true
+        });
+        const toolTip = findChild(control, "cardTitleToolTip");
+        verify(toolTip);
+        const title = findChild(control, "cardTitle");
+        const action = findChild(control, "cardTitleAction");
+
+        compare(toolTip.toolTipText, "What subtitles are");
+        verify(toolTip.visible);
+        const iconStart = toolTip.mapToItem(control, 0, 0).x;
+        const actionStart = action.mapToItem(control, 0, 0).x;
+        const textEnd = title.mapToItem(control, data.mirrored ? title.width - title.contentWidth : title.contentWidth, 0).x;
+        const gap = data.mirrored ? textEnd - (iconStart + toolTip.width) : iconStart - textEnd;
+        verify(gap >= -bridge.pixelTolerance && gap <= 8 + bridge.pixelTolerance, `the icon should follow the title text at ${textEnd}, not sit ${gap} away`);
+        const actionMargin = data.mirrored ? actionStart : control.width - actionStart - action.width;
+        verify(bridge.nearlyEqual(actionMargin, testCase.expectedPadding), `the action should keep a margin of ${testCase.expectedPadding}, not ${actionMargin}`);
+    }
+
+    function test_withoutATitleToolTipThereIsNoIcon(): void {
+        const control = makeControl({
+            title: "Subtitles"
+        });
+
+        verify(!findChild(control, "cardTitleToolTip").visible);
     }
 
     Component {
