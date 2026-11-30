@@ -29,41 +29,61 @@ MpvqcDialog {
         spacing: MpvqcConstants.dialogSectionSpacing
 
         MpvqcSectionCard {
-            objectName: "commentTypesAddCard"
+            objectName: "commentTypesUseCard"
 
-            title: qsTranslate("CommentTypesDialog", "Add comment type")
+            title: qsTranslate("CommentTypesDialog", "Use comment types")
+            //: Tooltip for the "Use comment types" switch. %1 will be the translated comment type 'Note'.
+            titleToolTip: qsTranslate("CommentTypesDialog", "When off, comments are added without asking for a type and are saved as '%1'.").arg(qsTranslate("CommentTypes", root.viewModel.fallbackCommentType))
+            titleActions: MpvqcTitleSwitch {
+                objectName: "commentTypesUseSwitch"
+
+                accessibleName: qsTranslate("CommentTypesDialog", "Use comment types")
+                checked: root.viewModel.temporaryUseCommentTypes
+
+                onToggled: root.viewModel.temporaryUseCommentTypes = checked
+            }
 
             Layout.fillWidth: true
             Layout.topMargin: MpvqcConstants.dialogContentTopMargin
-
-            MpvqcCommentTypesDraftField {
-                id: _draftField
-
-                validationError: _viewState.validationError
-                addEnabled: _viewState.isAddEnabled
-
-                Layout.fillWidth: true
-
-                onAddRequested: _viewState.addType()
-            }
         }
 
-        MpvqcSectionCard {
-            objectName: "commentTypesListCard"
+        MpvqcFold {
+            objectName: "commentTypesFold"
+
+            expanded: root.viewModel.temporaryUseCommentTypes
 
             Layout.fillWidth: true
 
-            MpvqcCommentTypesListView {
-                id: _listView
+            MpvqcSectionCard {
+                objectName: "commentTypesCard"
 
-                applyMove: (from, to) => root.viewModel.move(from, to)
+                spacing: 8
 
                 Layout.fillWidth: true
-                Layout.preferredHeight: 8 * MpvqcConstants.listRowHeight
 
-                onDeleteRequested: index => _viewState.removeType(index)
+                MpvqcCommentTypesDraftField {
+                    id: _draftField
 
-                Component.onCompleted: commentTypes = root.viewModel.commentTypesModel
+                    validationError: _viewState.validationError
+                    addEnabled: _viewState.isAddEnabled
+
+                    Layout.fillWidth: true
+
+                    onAddRequested: _viewState.addType()
+                }
+
+                MpvqcCommentTypesListView {
+                    id: _listView
+
+                    applyMove: (from, to) => root.viewModel.move(from, to)
+
+                    Layout.fillWidth: true
+                    Layout.preferredHeight: 8 * MpvqcConstants.listRowHeight
+
+                    onDeleteRequested: index => _viewState.removeType(index)
+
+                    Component.onCompleted: commentTypes = root.viewModel.commentTypesModel
+                }
             }
         }
 

@@ -39,6 +39,7 @@ ColumnLayout {
             id: _addField
             objectName: "commentTypeTextField"
 
+            placeholderText: qsTranslate("CommentTypesDialog", "Add comment type")
             selectByMouse: true
             bottomPadding: topPadding
             // Inherited mirroring can leave the rendered text at its old alignment.

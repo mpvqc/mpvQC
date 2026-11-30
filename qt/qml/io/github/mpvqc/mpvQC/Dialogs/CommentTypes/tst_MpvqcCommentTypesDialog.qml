@@ -101,6 +101,7 @@ TestCase {
         const error = helper.validationLabel(dialog);
         const before = list.count;
         compare(field.Accessible.name, "Add comment type");
+        compare(field.placeholderText, "Add comment type");
         verify(!addButton.enabled, "an empty field cannot be added");
         compare(error.text, "");
 
@@ -160,5 +161,109 @@ TestCase {
 
         tryCompare(helper.listView(dialog), "count", defaults.length);
         compare(helper.shownTypes(helper.listView(dialog)), defaults);
+    }
+
+    function test_switchOpensAtTheStoredSetting_data(): var {
+        return [
+            {
+                tag: "in-use",
+                stored: true
+            },
+            {
+                tag: "not-in-use",
+                stored: false
+            }
+        ];
+    }
+
+    function test_switchOpensAtTheStoredSetting(data): void {
+        helper.settings.setUseCommentTypes(data.stored);
+
+        const dialog = helper.makeDialog();
+
+        compare(helper.useTypesSwitch(dialog).checked, data.stored);
+        compare(helper.typesCard(dialog).visible, data.stored);
+
+        helper.closeWith(dialog, Dialog.Ok);
+
+        compare(helper.settings.useCommentTypes(), data.stored);
+    }
+
+    function test_switchLabelCarriesTheTooltip(): void {
+        const dialog = helper.makeDialog();
+        const card = helper.find(dialog.contentItem, "commentTypesUseCard");
+
+        compare(card.title, "Use comment types");
+        compare(helper.useTypesSwitch(dialog).Accessible.name, "Use comment types");
+        compare(card.titleToolTip, "When off, comments are added without asking for a type and are saved as 'Note'.");
+    }
+
+    function test_switchFoldsTheTypesCardAway(): void {
+        const dialog = helper.makeDialog();
+        const fold = helper.find(dialog.contentItem, "commentTypesFold");
+
+        helper.toggleUseTypes(dialog);
+
+        tryVerify(() => helper.bridge.nearlyEqual(fold.height, 0), 5000, "the fold should close completely");
+
+        helper.toggleUseTypes(dialog);
+
+        tryVerify(() => helper.bridge.verticallyInside(helper.typesCard(dialog), fold), 5000, "the fold should open completely");
+    }
+
+    function test_draftSurvivesFolding(): void {
+        const dialog = helper.makeDialog();
+        const list = helper.listView(dialog);
+        helper.deleteRow(dialog, 0);
+        helper.addType(dialog, "ZZZ Kept Type");
+        helper.dragAndDrop(list, 0, 3);
+        const draft = helper.dialogDraft(dialog);
+
+        helper.toggleUseTypes(dialog);
+        helper.toggleUseTypes(dialog);
+
+        compare(helper.dialogDraft(dialog), draft);
+        helper.waitForShownTypes(list, draft);
+    }
+
+    function test_okStoresTheSwitch(): void {
+        const dialog = helper.makeDialog();
+        helper.toggleUseTypes(dialog);
+        verify(helper.settings.useCommentTypes(), "a toggle must not apply before OK");
+
+        helper.closeWith(dialog, Dialog.Ok);
+
+        verify(!helper.settings.useCommentTypes());
+        verify(!helper.useTypesSwitch(helper.makeDialog()).checked);
+    }
+
+    function test_restoreDefaultsTurnsTheSwitchOnOnceOkIsPressed(): void {
+        const defaults = helper.settings.commentTypes();
+        helper.settings.setCommentTypes(["ZZZ Only Type"]);
+        helper.settings.setUseCommentTypes(false);
+        const dialog = helper.makeDialog();
+
+        mouseClick(dialog.standardButton(Dialog.RestoreDefaults));
+
+        verify(helper.useTypesSwitch(dialog).checked);
+        tryCompare(helper.typesCard(dialog), "visible", true, 5000, "the types card should unfold");
+        helper.waitForShownTypes(helper.listView(dialog), defaults);
+        verify(!helper.settings.useCommentTypes(), "Restore Defaults must not apply before OK");
+        compare(helper.settings.commentTypes(), ["ZZZ Only Type"]);
+
+        helper.closeWith(dialog, Dialog.Ok);
+
+        verify(helper.settings.useCommentTypes());
+        compare(helper.settings.commentTypes(), defaults);
+    }
+
+    function test_restoreDefaultsTurnsOnASwitchToggledOffByHand(): void {
+        const dialog = helper.makeDialog();
+        helper.toggleUseTypes(dialog);
+
+        mouseClick(dialog.standardButton(Dialog.RestoreDefaults));
+
+        verify(helper.useTypesSwitch(dialog).checked);
+        tryCompare(helper.typesCard(dialog), "visible", true, 5000, "the types card should unfold");
     }
 }

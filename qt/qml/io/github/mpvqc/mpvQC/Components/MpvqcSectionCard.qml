@@ -18,6 +18,7 @@ Item {
     property alias spacing: _body.spacing
     default property alias content: _body.data
 
+    property string titleToolTip
     property int padding: 20
     property int titleBottomMargin: MpvqcConstants.sectionCardTitleSpacing
 
@@ -53,6 +54,26 @@ Item {
                 font.weight: Font.DemiBold
                 horizontalAlignment: Text.AlignLeft
                 wrapMode: Text.Wrap
+
+                Layout.fillWidth: root.titleToolTip === ""
+            }
+
+            MpvqcIconLabel {
+                objectName: "cardTitleToolTip"
+
+                visible: root.titleToolTip !== ""
+                toolTipText: root.titleToolTip
+
+                icon {
+                    source: MpvqcIcons.tooltip2
+                    width: 18
+                    height: 18
+                    color: MpvqcAppearance.palette.hint
+                }
+            }
+
+            Item {
+                visible: root.titleToolTip !== ""
 
                 Layout.fillWidth: true
             }

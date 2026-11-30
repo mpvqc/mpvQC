@@ -200,6 +200,15 @@
         <translation>Kommentartypen</translation>
     </message>
     <message>
+        <source>Use comment types</source>
+        <translation>Kommentartypen verwenden</translation>
+    </message>
+    <message>
+        <source>When off, comments are added without asking for a type and are saved as &apos;%1&apos;.</source>
+        <extracomment>Tooltip for the &quot;Use comment types&quot; switch. %1 will be the translated comment type &apos;Note&apos;.</extracomment>
+        <translation>Wenn deaktiviert, werden Kommentare ohne Typabfrage hinzugefügt und als &apos;%1&apos; gespeichert.</translation>
+    </message>
+    <message>
         <source>Add comment type</source>
         <translation>Kommentartyp hinzufügen</translation>
     </message>

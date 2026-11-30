@@ -226,6 +226,48 @@ TestCase {
         menu.close();
     }
 
+    function openCommentTypesWithSwitchToggled(control: Item): QtObject {
+        it.menu.trigger(control, "optionsMenu", "openCommentTypesDialogMenuItem");
+        const dialog = it.find.openedDialog(control, "commentTypesDialog");
+        const toggle = findChild(dialog, "commentTypesUseSwitch")?.toggle;
+        verify(toggle, "commentTypesUseSwitch not found");
+        const expected = !toggle.checked;
+        mouseClick(toggle);
+        compare(toggle.checked, expected);
+        return dialog;
+    }
+
+    function test_commentTypesDialog_cancelAndEscapeDiscardToggledSwitch(): void {
+        const control = it.makeControl();
+
+        for (const action of [Dialog.Cancel, Dialog.NoButton]) {
+            const dialog = openCommentTypesWithSwitchToggled(control);
+            verify(!findChild(dialog, "commentTypesUseSwitch").toggle.checked, "each open must start from the stored switch");
+            if (action === Dialog.Cancel) {
+                mouseClick(dialog.standardButton(Dialog.Cancel));
+            } else {
+                keyClick(Qt.Key_Escape);
+            }
+            it.expect.dialogClosed(control, "commentTypesDialog");
+            verify(it.settings.useCommentTypes(), "the toggled switch must be discarded");
+        }
+    }
+
+    function test_commentTypesDialog_switchOff_appliesOnOkAndAddsCommentsWithoutMenu(): void {
+        const control = it.makeControl();
+
+        it.dialog.accept(openCommentTypesWithSwitchToggled(control));
+        it.expect.dialogClosed(control, "commentTypesDialog");
+        verify(!it.settings.useCommentTypes(), "OK must store the toggled switch");
+
+        it.find.tableView(control).forceActiveFocus();
+        keyClick(Qt.Key_E);
+
+        it.expect.commentCount(control, 1);
+        it.expect.commentTypeAt(control, 0, "Note");
+        verify(!it.find.newCommentMenu(control).visible);
+    }
+
     function test_applicationTitleRadio_data() {
         return [
             {
@@ -295,7 +337,7 @@ TestCase {
         const initialEnabled = it.settings.backupEnabled();
         const initialInterval = it.settings.backupInterval();
         let dialog = openBackupSettings(control);
-        const toggle = backupControl(dialog, "backupEnabledSwitch");
+        const toggle = backupControl(dialog, "backupEnabledSwitch").toggle;
         if (!toggle.checked) {
             mouseClick(toggle);
         }
@@ -320,7 +362,7 @@ TestCase {
         const restored = backupControl(dialog, "backupIntervalPreset_180");
         compare(restored.checked, true);
         compare(restored.enabled, false);
-        mouseClick(backupControl(dialog, "backupEnabledSwitch"));
+        mouseClick(backupControl(dialog, "backupEnabledSwitch").toggle);
         tryCompare(restored, "enabled", true);
         compare(restored.checked, true);
     }
@@ -333,7 +375,7 @@ TestCase {
 
         for (const action of [Dialog.Cancel, Dialog.NoButton]) {
             const dialog = openBackupSettings(control);
-            const toggle = backupControl(dialog, "backupEnabledSwitch");
+            const toggle = backupControl(dialog, "backupEnabledSwitch").toggle;
             compare(toggle.checked, initialEnabled);
             if (!toggle.checked) {
                 mouseClick(toggle);
@@ -356,7 +398,7 @@ TestCase {
         const initialInterval = it.settings.backupInterval();
         verify(![30, 60, 90, 120, 180, 300].includes(initialInterval));
         const dialog = openBackupSettings(control);
-        mouseClick(backupControl(dialog, "backupEnabledSwitch"));
+        mouseClick(backupControl(dialog, "backupEnabledSwitch").toggle);
         mouseClick(dialog.standardButton(Dialog.Ok));
         it.expect.dialogClosed(control, "backupDialog");
         compare(it.settings.backupInterval(), initialInterval);

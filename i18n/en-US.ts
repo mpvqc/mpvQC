@@ -204,6 +204,15 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
+        <source>Use comment types</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>When off, comments are added without asking for a type and are saved as &apos;%1&apos;.</source>
+        <extracomment>Tooltip for the &quot;Use comment types&quot; switch. %1 will be the translated comment type &apos;Note&apos;.</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Add comment type</source>
         <translation type="unfinished"></translation>
     </message>
