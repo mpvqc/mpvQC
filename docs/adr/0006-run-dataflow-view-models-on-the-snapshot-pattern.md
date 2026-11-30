@@ -19,7 +19,8 @@ property that carries derived state. The cycle between the two is three motions:
   connection order.
 
 The pattern covers more than view models. A service that consumes upstream signals and hands derived values to its
-consumers runs on the same cycle, and the main window service is the one instance: it folds the window's surface size,
+consumers runs on the same cycle. The comment types policy is one instance, read once at construction like a view
+model. The main window service is the other: it folds the window's surface size,
 the platform's surface and state reads, the application's focus window and the display zoom into the values the window
 controls, the player and the video resize service read. Being bound to a window changes two things. The
 read-once moment is the bind, not construction, because there is no window to read before it: binding reads every
