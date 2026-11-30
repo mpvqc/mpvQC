@@ -17,6 +17,7 @@ Item {
     required property string comment        // from model
 
     required property string searchQuery
+    required property bool typeColumnShown
 
     readonly property alias commentLabel: _commentLabel
     property alias scrollBarWidth: _scrollBarSpacer.width
@@ -149,6 +150,7 @@ Item {
             textFormat: Text.PlainText
             horizontalAlignment: Text.AlignLeft
             elide: Text.ElideRight
+            visible: root.typeColumnShown
 
             width: Math.min(MpvqcLabelWidthCalculator.commentTypesLabelWidth + leftPadding + rightPadding, root.width / 3)
             height: root.height
@@ -172,7 +174,7 @@ Item {
             horizontalAlignment: Text.AlignLeft
             wrapMode: Text.WordWrap
 
-            width: root.width - _playButton.width - _timeLabel.width - _commentTypeLabel.width - _scrollBarSpacer.width
+            width: root.width - _playButton.width - _timeLabel.width - (root.typeColumnShown ? _commentTypeLabel.width : 0) - _scrollBarSpacer.width
 
             leftPadding: root.horizontalItemPadding
             rightPadding: root.horizontalItemPadding
