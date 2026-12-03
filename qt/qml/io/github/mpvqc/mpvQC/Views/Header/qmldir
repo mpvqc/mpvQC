@@ -4,7 +4,7 @@
 
 module io.github.mpvqc.mpvQC.Views.Header
 
-MpvqcHeaderView MpvqcHeaderView.qml
+MpvqcHeaderView 1.0 MpvqcHeaderView.qml
 internal MpvqcExportQcDocumentMenu MpvqcExportQcDocumentMenu.qml
 internal MpvqcHeaderWindowButtons MpvqcHeaderWindowButtons.qml
 internal MpvqcLanguageSubMenu MpvqcLanguageSubMenu.qml

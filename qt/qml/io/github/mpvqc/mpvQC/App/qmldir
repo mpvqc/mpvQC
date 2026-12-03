@@ -4,8 +4,8 @@
 
 module io.github.mpvqc.mpvQC.App
 
-MpvqcApplicationContent MpvqcApplicationContent.qml
-MpvqcWindowDropShadow MpvqcWindowDropShadow.qml
+MpvqcApplicationContent 1.0 MpvqcApplicationContent.qml
+MpvqcWindowDropShadow 1.0 MpvqcWindowDropShadow.qml
 
 internal MpvqcContentKeyHandler MpvqcContentKeyHandler.qml
 internal MpvqcFileDropArea MpvqcFileDropArea.qml

@@ -4,6 +4,6 @@
 
 module io.github.mpvqc.mpvQC.Views.Footer
 
-MpvqcFooterView MpvqcFooterView.qml
+MpvqcFooterView 1.0 MpvqcFooterView.qml
 
 internal MpvqcFooterContextMenu MpvqcFooterContextMenu.qml

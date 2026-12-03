@@ -4,13 +4,13 @@
 
 module io.github.mpvqc.mpvQC.Utility
 
-MpvqcAnimatedPalette MpvqcAnimatedPalette.qml
+MpvqcAnimatedPalette 1.0 MpvqcAnimatedPalette.qml
 
-singleton MpvqcAppearance MpvqcAppearance.qml
-singleton MpvqcConstants MpvqcConstants.qml
-singleton MpvqcFonts MpvqcFonts.qml
-singleton MpvqcIcons MpvqcIcons.qml
-singleton MpvqcLabelWidthCalculator MpvqcLabelWidthCalculator.qml
-singleton MpvqcModalState MpvqcModalState.qml
-singleton MpvqcPlatform MpvqcPlatform.qml
-singleton MpvqcWindowUtility MpvqcWindowUtility.qml
+singleton MpvqcAppearance 1.0 MpvqcAppearance.qml
+singleton MpvqcConstants 1.0 MpvqcConstants.qml
+singleton MpvqcFonts 1.0 MpvqcFonts.qml
+singleton MpvqcIcons 1.0 MpvqcIcons.qml
+singleton MpvqcLabelWidthCalculator 1.0 MpvqcLabelWidthCalculator.qml
+singleton MpvqcModalState 1.0 MpvqcModalState.qml
+singleton MpvqcPlatform 1.0 MpvqcPlatform.qml
+singleton MpvqcWindowUtility 1.0 MpvqcWindowUtility.qml
