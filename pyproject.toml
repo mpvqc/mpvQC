@@ -128,7 +128,6 @@ files = [
     "data/palette-catalog.json",
     "i18n/de-DE.ts",
     "i18n/en-US.ts",
-    "i18n/es-MX-qt-overrides.ts",
     "i18n/es-MX.ts",
     "i18n/he-IL.ts",
     "i18n/it-IT.ts",

@@ -11,15 +11,12 @@ from PySide6.QtCore import QLocale
 from mpvqc.i18n.services import create_locale_from, default_language
 
 
-def test_translation_override_works(qt_app, internationalization_service):
-    internationalization_service.retranslate(qt_app, "es-ES")
-    assert qt_app.translate("QPlatformTheme", "Reset") == "Reinicializar"
-
+def test_qt_translates_reset_to_spanish_as_restablecer(qt_app, internationalization_service):
     internationalization_service.retranslate(qt_app, "es-MX")
     assert qt_app.translate("QPlatformTheme", "Reset") == "Restablecer"
 
 
-def test_translation_override_is_dropped_for_a_language_without_one(qt_app, internationalization_service):
+def test_qt_translations_are_dropped_for_a_language_without_them(qt_app, internationalization_service):
     internationalization_service.retranslate(qt_app, "es-MX")
     internationalization_service.retranslate(qt_app, "en-US")
 
