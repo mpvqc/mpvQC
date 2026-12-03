@@ -15,7 +15,7 @@ hooks = [
 
 [[repos]]
 repo = "https://github.com/biomejs/pre-commit"
-rev = "v2.6.7"
+rev = "v2.6.9"
 hooks = [
     {
         id = "biome-check",
@@ -56,7 +56,7 @@ hooks = [
 
 [[repos]]
 repo = "https://github.com/tombi-toml/tombi-pre-commit"
-rev = "v1.11.2"
+rev = "v1.11.4"
 hooks = [
     {
         id = "tombi-format",
@@ -70,7 +70,7 @@ hooks = [
 
 [[repos]]
 repo = "https://github.com/rvben/rumdl-pre-commit"
-rev = "v0.3.4"
+rev = "v0.3.10"
 hooks = [
     {
         id = "rumdl",
