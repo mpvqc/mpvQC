@@ -149,7 +149,7 @@ def _qt_log_handler() -> Callable[[QtMsgType, QMessageLogContext, str], None]:
     }
 
     def handler(message_type: QtMsgType, context: QMessageLogContext, message: str) -> None:
-        file = str(context.file) if context.file else None
+        file = context.file
 
         if file:
             logger_name = logger_name_from(file)
