@@ -15,6 +15,7 @@ QtObject {
     required property TestCase suite
 
     readonly property MpvqcTestBridge bridge: MpvqcTestBridge {}
+    readonly property MpvqcTestSettings settings: MpvqcTestSettings {}
 
     readonly property Component signalSpy: Component {
         SignalSpy {}
@@ -53,8 +54,6 @@ QtObject {
             backupEnabled: false
 
             viewModel: MpvqcCommentTableViewModel {
-                property int videoDuration: 10
-                property var commentTypes: ["Comment Type 1", "Comment Type 2", "Comment Type 3", "Comment Type 4", "Comment Type 5"]
                 property int lastJumpToTime: -1
                 property int pauseCount: 0
                 function jumpToTime(time) {
@@ -481,6 +480,10 @@ QtObject {
 
     function makeControl(): var {
         root.bridge.resetComments();
+        root.settings.setCommentTypes(["Comment Type 1", "Comment Type 2", "Comment Type 3", "Comment Type 4", "Comment Type 5"]);
+        root.bridge.loadVideo({
+            "duration": 10
+        });
         const control = root.suite.createTemporaryObject(root.objectUnderTest, root.suite);
         root.suite.verify(control);
         root.suite.waitForRendering(control);
