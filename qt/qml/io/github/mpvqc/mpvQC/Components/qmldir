@@ -4,28 +4,28 @@
 
 module io.github.mpvqc.mpvQC.Components
 
-MpvqcCheckIndicator MpvqcCheckIndicator.qml
-MpvqcDialog MpvqcDialog.qml
-MpvqcFold MpvqcFold.qml
-MpvqcHeader MpvqcHeader.qml
-MpvqcIconLabel MpvqcIconLabel.qml
-MpvqcKeyboardFocusableButtonBox MpvqcKeyboardFocusableButtonBox.qml
-MpvqcKeycap MpvqcKeycap.qml
-MpvqcMenu MpvqcMenu.qml
-MpvqcMessageBox MpvqcMessageBox.qml
-MpvqcModalOverlayTracker MpvqcModalOverlayTracker.qml
-MpvqcOverlayLoader MpvqcOverlayLoader.qml
-MpvqcPillButton MpvqcPillButton.qml
-MpvqcPillButtonBackground MpvqcPillButtonBackground.qml
-MpvqcPillButtonLabel MpvqcPillButtonLabel.qml
-MpvqcPillTabButton MpvqcPillTabButton.qml
-MpvqcPlainTextMenuItem MpvqcPlainTextMenuItem.qml
-MpvqcPositionedMenu MpvqcPositionedMenu.qml
-MpvqcRadioIndicator MpvqcRadioIndicator.qml
-MpvqcRoundedItemDelegate MpvqcRoundedItemDelegate.qml
-MpvqcScrollBar MpvqcScrollBar.qml
-MpvqcSectionCard MpvqcSectionCard.qml
-MpvqcSpinBoxRow MpvqcSpinBoxRow.qml
-MpvqcSwitchRow MpvqcSwitchRow.qml
-MpvqcTextFieldRow MpvqcTextFieldRow.qml
-MpvqcTitleSwitch MpvqcTitleSwitch.qml
+MpvqcCheckIndicator 1.0 MpvqcCheckIndicator.qml
+MpvqcDialog 1.0 MpvqcDialog.qml
+MpvqcFold 1.0 MpvqcFold.qml
+MpvqcHeader 1.0 MpvqcHeader.qml
+MpvqcIconLabel 1.0 MpvqcIconLabel.qml
+MpvqcKeyboardFocusableButtonBox 1.0 MpvqcKeyboardFocusableButtonBox.qml
+MpvqcKeycap 1.0 MpvqcKeycap.qml
+MpvqcMenu 1.0 MpvqcMenu.qml
+MpvqcMessageBox 1.0 MpvqcMessageBox.qml
+MpvqcModalOverlayTracker 1.0 MpvqcModalOverlayTracker.qml
+MpvqcOverlayLoader 1.0 MpvqcOverlayLoader.qml
+MpvqcPillButton 1.0 MpvqcPillButton.qml
+MpvqcPillButtonBackground 1.0 MpvqcPillButtonBackground.qml
+MpvqcPillButtonLabel 1.0 MpvqcPillButtonLabel.qml
+MpvqcPillTabButton 1.0 MpvqcPillTabButton.qml
+MpvqcPlainTextMenuItem 1.0 MpvqcPlainTextMenuItem.qml
+MpvqcPositionedMenu 1.0 MpvqcPositionedMenu.qml
+MpvqcRadioIndicator 1.0 MpvqcRadioIndicator.qml
+MpvqcRoundedItemDelegate 1.0 MpvqcRoundedItemDelegate.qml
+MpvqcScrollBar 1.0 MpvqcScrollBar.qml
+MpvqcSectionCard 1.0 MpvqcSectionCard.qml
+MpvqcSpinBoxRow 1.0 MpvqcSpinBoxRow.qml
+MpvqcSwitchRow 1.0 MpvqcSwitchRow.qml
+MpvqcTextFieldRow 1.0 MpvqcTextFieldRow.qml
+MpvqcTitleSwitch 1.0 MpvqcTitleSwitch.qml

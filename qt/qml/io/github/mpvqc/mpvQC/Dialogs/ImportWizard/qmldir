@@ -4,7 +4,7 @@
 
 module io.github.mpvqc.mpvQC.Dialogs.ImportWizard
 
-MpvqcImportWizardDialog MpvqcImportWizardDialog.qml
+MpvqcImportWizardDialog 1.0 MpvqcImportWizardDialog.qml
 internal MpvqcImportWizardFooter MpvqcImportWizardFooter.qml
 internal MpvqcWizardChoiceRow MpvqcWizardChoiceRow.qml
 internal MpvqcWizardErrorsStep MpvqcWizardErrorsStep.qml

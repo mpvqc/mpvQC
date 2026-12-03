@@ -4,8 +4,8 @@
 
 module io.github.mpvqc.mpvQC.Views.Player
 
-MpvqcNewCommentMenu MpvqcNewCommentMenu.qml
-MpvqcPlayerView MpvqcPlayerView.qml
+MpvqcNewCommentMenu 1.0 MpvqcNewCommentMenu.qml
+MpvqcPlayerView 1.0 MpvqcPlayerView.qml
 
 internal MpvqcEmbeddedPlayerWrapper MpvqcEmbeddedPlayerWrapper.qml
 internal MpvqcInScenePlayerWrapper MpvqcInScenePlayerWrapper.qml

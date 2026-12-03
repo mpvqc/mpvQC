@@ -4,14 +4,14 @@
 
 module MpvqcStyle
 
-Button Button.qml
-CheckBox CheckBox.qml
-DialogButtonBox DialogButtonBox.qml
-Menu Menu.qml
-MenuItem MenuItem.qml
-MenuSeparator MenuSeparator.qml
-RadioButton RadioButton.qml
-Switch Switch.qml
-ToolButton ToolButton.qml
-ToolSeparator ToolSeparator.qml
-ToolTip ToolTip.qml
+Button 1.0 Button.qml
+CheckBox 1.0 CheckBox.qml
+DialogButtonBox 1.0 DialogButtonBox.qml
+Menu 1.0 Menu.qml
+MenuItem 1.0 MenuItem.qml
+MenuSeparator 1.0 MenuSeparator.qml
+RadioButton 1.0 RadioButton.qml
+Switch 1.0 Switch.qml
+ToolButton 1.0 ToolButton.qml
+ToolSeparator 1.0 ToolSeparator.qml
+ToolTip 1.0 ToolTip.qml

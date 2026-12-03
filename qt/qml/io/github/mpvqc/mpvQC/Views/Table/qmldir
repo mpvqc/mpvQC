@@ -4,7 +4,7 @@
 
 module io.github.mpvqc.mpvQC.Views.Table
 
-MpvqcTableView MpvqcTableView.qml
+MpvqcTableView 1.0 MpvqcTableView.qml
 
 internal MpvqcCommentList MpvqcCommentList.qml
 internal MpvqcCommentListDelegate MpvqcCommentListDelegate.qml
@@ -22,4 +22,4 @@ internal MpvqcSearchBoxLoader MpvqcSearchBoxLoader.qml
 internal MpvqcSearchBoxPopup MpvqcSearchBoxPopup.qml
 
 # internal but 'internal singleton' not supported as of now
-singleton MpvqcTableUtility MpvqcTableUtility.qml
+singleton MpvqcTableUtility 1.0 MpvqcTableUtility.qml

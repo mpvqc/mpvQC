@@ -4,7 +4,7 @@
 
 module io.github.mpvqc.mpvQC.FileDialogs
 
-MpvqcFileDialogLoader MpvqcFileDialogLoader.qml
+MpvqcFileDialogLoader 1.0 MpvqcFileDialogLoader.qml
 
 internal MpvqcExportClassicDocumentFileDialog MpvqcExportClassicDocumentFileDialog.qml
 internal MpvqcExportCustomDocumentFileDialog MpvqcExportCustomDocumentFileDialog.qml
