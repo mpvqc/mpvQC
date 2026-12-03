@@ -31,9 +31,6 @@ Extract current Python and QML strings into the application catalogs:
 just update-translations
 ```
 
-Catalogs whose names end in `-qt-overrides.ts` are excluded from extraction and maintained by hand. They replace Qt
-strings that the application needs to phrase differently.
-
 Open a catalog with Qt Linguist:
 
 ```shell

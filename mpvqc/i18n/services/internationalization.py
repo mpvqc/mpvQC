@@ -5,7 +5,7 @@
 import logging
 from typing import TYPE_CHECKING
 
-from PySide6.QtCore import QFile, QLibraryInfo, QLocale, QObject, QTranslator, Signal
+from PySide6.QtCore import QLibraryInfo, QLocale, QObject, QTranslator, Signal
 
 if TYPE_CHECKING:
     from PySide6.QtGui import QGuiApplication
@@ -20,11 +20,9 @@ class InternationalizationService(QObject):
         super().__init__(parent)
         self._translator_mpvqc = QTranslator()
         self._translator_qt = QTranslator()
-        self._translator_qt_overrides = QTranslator()
 
     def retranslate(self, app: QGuiApplication, language_code: str) -> None:
         app.removeTranslator(self._translator_mpvqc)
-        app.removeTranslator(self._translator_qt_overrides)
         app.removeTranslator(self._translator_qt)
 
         locale: QLocale = create_locale_from(language_code)
@@ -39,11 +37,6 @@ class InternationalizationService(QObject):
             logger.warning("Qt base translations not found for %s", locale.name())
         else:
             app.installTranslator(self._translator_qt)
-
-        qt_overrides_path = f":/i18n/{language_code}-qt-overrides.qm"
-        if QFile.exists(qt_overrides_path) and self._translator_qt_overrides.load(qt_overrides_path):
-            app.installTranslator(self._translator_qt_overrides)
-            logger.debug("Loaded Qt overrides for mpvQC translation %s", language_code)
 
         mpvqc_path = f":/i18n/{language_code}.qm"
         if not self._translator_mpvqc.load(mpvqc_path):
