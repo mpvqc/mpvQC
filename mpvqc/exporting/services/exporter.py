@@ -42,7 +42,10 @@ class ExportService(QObject):
     _session = inject.attr(SessionService)
     _comments = inject.attr(CommentsService)
 
-    export_error_occurred = Signal(str, int)
+    save_failed = Signal(str)
+    export_failed = Signal(str)
+    export_template_failed = Signal(str, int)
+    backup_failed = Signal(str)
 
     def __init__(self, executor: JobExecutor | None = None) -> None:
         super().__init__()
@@ -81,7 +84,8 @@ class ExportService(QObject):
         snapshot = self._capture()
         self._run_export(
             work=lambda: write(document, render_v1(snapshot)),
-            failure="Failed to save document",
+            failure=f"Failed to save document to {document}",
+            on_failure=self.save_failed.emit,
             on_success=lambda: self._session.record_save(document),
         )
 
@@ -90,14 +94,16 @@ class ExportService(QObject):
         template = read_shipped_export_template()
         self._run_export(
             work=lambda: write(document, render_template(template, snapshot)),
-            failure="Failed to export document",
+            failure=f"Failed to export document to {document}",
+            on_failure=self.export_failed.emit,
         )
 
     def export_custom(self, document: Path, template: Path) -> None:
         snapshot = self._capture()
         self._run_export(
             work=lambda: write(document, render_template_file(template, snapshot)),
-            failure="Failed to export document",
+            failure=f"Failed to export document to {document}",
+            on_failure=self.export_failed.emit,
         )
 
     def _run_export(
@@ -105,6 +111,7 @@ class ExportService(QObject):
         work: Callable[[], None],
         *,
         failure: str,
+        on_failure: Callable[[str], None],
         on_success: Callable[[], None] | None = None,
     ) -> None:
         def on_result(result: Result[None]) -> None:
@@ -114,9 +121,10 @@ class ExportService(QObject):
                         on_success()
                 case Err(ExportError(message, lineno)):
                     # Qt signals carry no optional int, so the absent line becomes -1 at this seam
-                    self.export_error_occurred.emit(message, -1 if lineno is None else lineno)
+                    self.export_template_failed.emit(message, -1 if lineno is None else lineno)
                 case Err(error):
                     logger.error(failure, exc_info=error)
+                    on_failure(_describe(error))
 
         self._jobs.run(work=work, on_result=on_result)
 
@@ -127,6 +135,7 @@ class ExportService(QObject):
                     pass
                 case Err(error):
                     logger.error("Failed to create backup", exc_info=error)
+                    self.backup_failed.emit(_describe(error))
 
         backup_dir = self._paths.dir_backup
         snapshot = self._capture()
@@ -134,3 +143,10 @@ class ExportService(QObject):
             work=lambda: create_backup(backup_dir, snapshot),
             on_result=on_result,
         )
+
+
+def _describe(error: Exception) -> str:
+    # An OSError's file name is left out: it is mostly the writer's temporary file, which the user never chose
+    if isinstance(error, OSError) and error.strerror:
+        return error.strerror
+    return f"{type(error).__name__}: {error}"

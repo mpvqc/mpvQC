@@ -36,7 +36,6 @@ class MpvqcShellMenuBarViewModel(QObject):
     fileDialogRequested = Signal(int)
 
     messageBoxRequested = Signal(int)
-    exportErrorMessageBoxRequested = Signal(str, int)
 
     windowTitleFormatChanged = Signal(int)
     layoutOrientationChanged = Signal(int)
@@ -45,7 +44,6 @@ class MpvqcShellMenuBarViewModel(QObject):
         super().__init__(parent)
         self._settings.window_title_format_changed.connect(self.windowTitleFormatChanged)
         self._settings.layout_orientation_changed.connect(self.layoutOrientationChanged)
-        self._exporter.export_error_occurred.connect(self.exportErrorMessageBoxRequested)
         self._quit.confirmation_needed.connect(self._request_quit_confirmation)
 
     @Property(bool, constant=True, final=True)

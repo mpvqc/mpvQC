@@ -44,6 +44,10 @@ def temp_save_path() -> Path:
     return temp_saves_dir() / f"qc_document_{uuid.uuid4().hex[:8]}.txt"
 
 
+def unwritable_save_path() -> Path:
+    return temp_saves_dir() / f"missing-{uuid.uuid4().hex[:8]}" / "qc_document.txt"
+
+
 def create_complex_qc_document() -> Path:
     base = temp_root() / f"complex-{uuid.uuid4().hex[:8]}"
     base.mkdir()
@@ -98,6 +102,10 @@ def create_multi_video_qc_documents() -> tuple[Path, Path]:
         encoding="utf-8",
     )
     return doc_a, doc_b
+
+
+def remove_directory(directory: Path) -> None:
+    shutil.rmtree(directory)
 
 
 def file_contains(path: Path, text: str) -> bool:

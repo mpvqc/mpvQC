@@ -98,25 +98,6 @@ def test_request_quit_confirmation(view_model, quit_service, make_spy):
     assert spy.at(0, 0) == MessageBoxKind.QUIT
 
 
-def test_request_export_error_message_box(common_bindings_with, shell_settings_service, quit_service, make_spy):
-    export_service = ExportService()
-
-    def custom_bindings(binder: inject.Binder):
-        binder.bind(ShellSettingsService, shell_settings_service)
-        binder.bind(ExportService, export_service)
-        binder.bind(QuitService, quit_service)
-
-    common_bindings_with(custom_bindings)
-    view_model = MpvqcShellMenuBarViewModel()
-    spy = make_spy(view_model.exportErrorMessageBoxRequested)
-
-    export_service.export_error_occurred.emit("message", 42)
-
-    assert spy.count() == 1
-    assert spy.at(0, 0) == "message"
-    assert spy.at(0, 1) == 42
-
-
 def test_save(view_model, make_spy, configure_session, export_service_mock):
     spy = make_spy(view_model.fileDialogRequested)
 

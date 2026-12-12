@@ -10,6 +10,7 @@ import io.github.mpvqc.mpvQC.Dialogs
 import io.github.mpvqc.mpvQC.FileDialogs
 import io.github.mpvqc.mpvQC.MessageBoxes
 import io.github.mpvqc.mpvQC.Python
+import io.github.mpvqc.mpvQC.Utility
 
 Item {
     id: root
@@ -64,6 +65,27 @@ Item {
         onImportWizardRequested: viewModel => _dialogLoader.openImportWizardDialog(viewModel)
     }
 
+    MpvqcExportFailureRelayViewModel {
+        onSaveFailed: reason => {
+            _messageBoxLoader.openSaveErrorMessageBox(reason);
+        }
+
+        onExportFailed: reason => {
+            _messageBoxLoader.openExportErrorMessageBox(reason);
+        }
+
+        onExportTemplateFailed: (message, line) => {
+            _messageBoxLoader.openExportTemplateErrorMessageBox(message, line);
+        }
+
+        onBackupFailed: reason => {
+            // A backup fails on a timer: only surface it if the dialog is not open already
+            if (!_messageBoxLoader.active && !MpvqcModalState.anyModalOverlayOpen) {
+                _messageBoxLoader.openBackupErrorMessageBox(reason);
+            }
+        }
+    }
+
     Connections {
         target: root.viewModel
 
@@ -73,10 +95,6 @@ Item {
 
         function onMessageBoxRequested(kind: int): void {
             root.openMessageBox(kind);
-        }
-
-        function onExportErrorMessageBoxRequested(message: string, line: int): void {
-            _messageBoxLoader.openExportErrorMessageBox(message, line);
         }
     }
 }
