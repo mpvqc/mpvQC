@@ -108,17 +108,17 @@ INVALID_V1_DATA = [
     InvalidCase(
         name="one-digit hours",
         data=make_data([{"time": "0:00:01.000", "type": "T", "text": "t"}]),
-        match="Expected comment 0",
+        match="Expected 'time' of comment 0 to be HH:MM:SS.mmm, got: '0:00:01.000'",
     ),
     InvalidCase(
         name="centisecond time",
         data=make_data([{"time": "00:00:01.00", "type": "T", "text": "t"}]),
-        match="Expected comment 0",
+        match="Expected 'time' of comment 0 to be HH:MM:SS.mmm, got: '00:00:01.00'",
     ),
     InvalidCase(
         name="minutes beyond 59",
         data=make_data([{"time": "00:75:01.000", "type": "T", "text": "t"}]),
-        match="Expected comment 0",
+        match="Expected 'time' of comment 0 to be HH:MM:SS.mmm, got: '00:75:01.000'",
     ),
     InvalidCase(
         name="time as number",

@@ -168,7 +168,7 @@ def _parse_v1_comments(data: dict) -> tuple[Comment, ...]:
 
 def _parse_v1_comment(index: int, entry: object) -> Comment:
     match entry:
-        case dict({"time": str(time), "type": str(comment_type), "text": str(text)}) if _REGEX_V1_TIME.match(time):
+        case dict({"time": str(time), "type": str(comment_type), "text": str(text)}):
             return _build_v1_comment(index, time, comment_type, text)
         case _:
             msg = f"Expected comment {index} to have 'time', 'type' and 'text'"
@@ -176,6 +176,9 @@ def _parse_v1_comment(index: int, entry: object) -> Comment:
 
 
 def _build_v1_comment(index: int, time: str, comment_type: str, text: str) -> Comment:
+    if not _REGEX_V1_TIME.match(time):
+        msg = f"Expected 'time' of comment {index} to be HH:MM:SS.mmm, got: {time!a}"
+        raise ValueError(msg)
     if not comment_type:
         msg = f"Expected 'type' of comment {index} at {time} to be non-empty"
         raise ValueError(msg)
