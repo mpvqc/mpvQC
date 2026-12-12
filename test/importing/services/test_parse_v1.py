@@ -118,6 +118,16 @@ INVALID_V1_DATA = [
         match="Expected comment 0",
     ),
     InvalidCase(
+        name="text with newline",
+        data=make_data([{"time": "00:00:01.000", "type": "T", "text": "a\nb"}]),
+        match="Expected 'text' of comment 0 at 00:00:01.000 to be a single line",
+    ),
+    InvalidCase(
+        name="text with carriage return",
+        data=make_data([{"time": "00:00:01.000", "type": "T", "text": "a\rb"}]),
+        match="Expected 'text' of comment 0 at 00:00:01.000 to be a single line",
+    ),
+    InvalidCase(
         name="video not a string",
         data=make_data([], video=123),
         match="Expected 'video'",
