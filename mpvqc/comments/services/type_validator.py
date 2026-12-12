@@ -6,6 +6,7 @@ import re
 
 from PySide6.QtCore import QCoreApplication
 
+from .settings import normalize_comment_type
 from .translator import reverse_translate_comment_type
 
 _FORBIDDEN_CHARACTERS = "[]"
@@ -13,7 +14,8 @@ _FORBIDDEN_CHARACTERS_PATTERN = re.compile(f"[{re.escape(_FORBIDDEN_CHARACTERS)}
 
 
 def validate_new_comment_type(new_comment_type: str, existing_comment_types: list[str]) -> str | None:
-    if not new_comment_type.strip():
+    new_comment_type = normalize_comment_type(new_comment_type)
+    if not new_comment_type:
         return QCoreApplication.translate("CommentTypesDialog", "A comment type must not be blank")
     if _FORBIDDEN_CHARACTERS_PATTERN.search(new_comment_type):
         message = QCoreApplication.translate("CommentTypesDialog", "Characters '{}' not allowed")

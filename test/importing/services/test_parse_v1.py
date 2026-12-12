@@ -40,6 +40,22 @@ def test_parse_v1_translates_comment_type():
     assert result.comments[0].comment_type == "Phrasing"
 
 
+def test_parse_v1_removes_whitespace_around_comment_type():
+    data = make_data([{"time": "00:00:00.000", "type": "\t Custom  Type\u00a0", "text": "x"}])
+
+    result = parse_v1(data)
+
+    assert result.comments[0].comment_type == "Custom  Type"
+
+
+def test_parse_v1_translates_comment_type_with_surrounding_whitespace():
+    data = make_data([{"time": "00:00:00.000", "type": " Rechtschreibung ", "text": "x"}])
+
+    result = parse_v1(data)
+
+    assert result.comments[0].comment_type == "Spelling"
+
+
 def test_parse_v1_imports_blank_comment_type_as_note():
     data = make_data([{"time": "00:00:01.000", "type": "   ", "text": "x"}])
 

@@ -63,6 +63,18 @@ def test_append_adds_item_and_returns_new_index(view_model, comment_types):
     assert view_model.commentTypesModel.stringList()[-1] == "New Type"
 
 
+def test_append_adds_the_type_without_surrounding_whitespace(view_model):
+    view_model.append(" New Type\t")
+
+    assert view_model.commentTypesModel.stringList()[-1] == "New Type"
+
+
+def test_validate_new_refuses_an_unsaved_type_that_differs_by_surrounding_whitespace(view_model):
+    view_model.append("New Type ")
+
+    assert view_model.validateNew(" New Type") == "Comment type already exists"
+
+
 def test_remove_deletes_the_row(view_model, comment_types):
     view_model.remove(1)
     assert view_model.commentTypesModel.stringList() == [comment_types[0], *comment_types[2:]]
