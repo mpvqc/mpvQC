@@ -160,24 +160,20 @@ def _parse_v1_comments(data: dict) -> tuple[Comment, ...]:
 
 
 def _parse_v1_comment(index: int, entry: object) -> Comment:
-    if isinstance(entry, dict):
-        time = entry.get("time")
-        comment_type = entry.get("type")
-        text = entry.get("text")
-        if (
-            isinstance(time, str)
-            and isinstance(comment_type, str)
-            and isinstance(text, str)
-            and _REGEX_V1_TIME.match(time)
-        ):
-            return Comment(
-                time=_parse_subsecond_string_to_milliseconds(time),
-                comment_type=reverse_translate_comment_type(comment_type),
-                comment=text,
-            )
+    match entry:
+        case dict({"time": str(time), "type": str(comment_type), "text": str(text)}) if _REGEX_V1_TIME.match(time):
+            return _build_v1_comment(time, comment_type, text)
+        case _:
+            msg = f"Expected comment {index} to have 'time', 'type' and 'text'"
+            raise ValueError(msg)
 
-    msg = f"Expected comment {index} to have 'time', 'type' and 'text'"
-    raise ValueError(msg)
+
+def _build_v1_comment(time: str, comment_type: str, text: str) -> Comment:
+    return Comment(
+        time=_parse_subsecond_string_to_milliseconds(time),
+        comment_type=reverse_translate_comment_type(comment_type),
+        comment=text,
+    )
 
 
 def _parse_string_to_milliseconds(time_string: str) -> int:
