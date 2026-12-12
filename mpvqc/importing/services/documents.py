@@ -162,13 +162,17 @@ def _parse_v1_comments(data: dict) -> tuple[Comment, ...]:
 def _parse_v1_comment(index: int, entry: object) -> Comment:
     match entry:
         case dict({"time": str(time), "type": str(comment_type), "text": str(text)}) if _REGEX_V1_TIME.match(time):
-            return _build_v1_comment(time, comment_type, text)
+            return _build_v1_comment(index, time, comment_type, text)
         case _:
             msg = f"Expected comment {index} to have 'time', 'type' and 'text'"
             raise ValueError(msg)
 
 
-def _build_v1_comment(time: str, comment_type: str, text: str) -> Comment:
+def _build_v1_comment(index: int, time: str, comment_type: str, text: str) -> Comment:
+    if "\n" in text or "\r" in text:
+        msg = f"Expected 'text' of comment {index} at {time} to be a single line"
+        raise ValueError(msg)
+
     return Comment(
         time=_parse_subsecond_string_to_milliseconds(time),
         comment_type=reverse_translate_comment_type(comment_type),
