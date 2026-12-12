@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from itertools import starmap
 from pathlib import Path
 
-from mpvqc.comments.services import FALLBACK_COMMENT_TYPE, reverse_translate_comment_type
+from mpvqc.comments.services import FALLBACK_COMMENT_TYPE, normalize_comment_type, reverse_translate_comment_type
 from mpvqc.shared import Comment
 
 
@@ -124,12 +124,11 @@ def _parse_classic_comment(line: str) -> Comment | None:
         return None
 
     time = match.group("time").strip()
-    comment_type = match.group("type").strip() or FALLBACK_COMMENT_TYPE
     comment = match.group("comment").strip()
 
     return Comment(
         time=_parse_string_to_milliseconds(time),
-        comment_type=reverse_translate_comment_type(comment_type),
+        comment_type=_read_comment_type(match.group("type")),
         comment=comment,
     )
 
@@ -206,14 +205,16 @@ def _build_v1_comment(index: int, time: str, comment_type: str, text: str) -> Co
         msg = _invalid_unicode_message(f"'text' of comment {index} at {time}", text)
         raise ValueError(msg)
 
-    if not comment_type.strip():
-        comment_type = FALLBACK_COMMENT_TYPE
-
     return Comment(
         time=_parse_subsecond_string_to_milliseconds(time),
-        comment_type=reverse_translate_comment_type(comment_type),
+        comment_type=_read_comment_type(comment_type),
         comment=text,
     )
+
+
+def _read_comment_type(written: str) -> str:
+    comment_type = normalize_comment_type(written) or FALLBACK_COMMENT_TYPE
+    return reverse_translate_comment_type(comment_type)
 
 
 def _is_valid_unicode(text: str) -> bool:

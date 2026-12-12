@@ -10,7 +10,7 @@ from typing import NamedTuple
 import pytest
 from jsonschema import Draft202012Validator, ValidationError
 
-from mpvqc.exporting.services import render_backup, render_v1
+from mpvqc.exporting.services import read_shipped_export_template, render_backup, render_template, render_v1
 from mpvqc.importing.services import read_documents
 from mpvqc.shared import Comment
 
@@ -189,3 +189,34 @@ def test_exported_document_imports_losslessly(make_snapshot, tmp_path):
         (60 * 1000, "Phrasing", "מימין לשמאל"),
         (61 * 1000, "字幕", "テスト 中文 한국어 😀🎬"),
     ]
+
+
+def test_saved_document_keeps_comment_types_through_the_shipped_template(make_snapshot, tmp_path):
+    saved = tmp_path / "saved.json"
+    saved.write_text(
+        json.dumps(
+            {
+                "version": 1,
+                "comments": [
+                    {"time": "00:00:01.000", "type": " Spelling", "text": "one"},
+                    {"time": "00:00:02.000", "type": "Custom Type\t", "text": "two"},
+                    {"time": "00:00:03.000", "type": " Rechtschreibung ", "text": "three"},
+                    {"time": "00:00:04.000", "type": "   ", "text": "four"},
+                ],
+            }
+        ),
+        encoding="utf-8",
+    )
+    from_saved = read_documents((saved,))
+
+    exported = tmp_path / "exported.txt"
+    exported.write_text(
+        render_template(read_shipped_export_template(), make_snapshot(comments=list(from_saved.comments))),
+        encoding="utf-8",
+    )
+    from_exported = read_documents((exported,))
+
+    assert from_saved.rejected_documents == ()
+    assert from_exported.rejected_documents == ()
+    assert [c.comment_type for c in from_saved.comments] == ["Spelling", "Custom Type", "Spelling", "Note"]
+    assert [c.comment_type for c in from_exported.comments] == [c.comment_type for c in from_saved.comments]

@@ -19,6 +19,7 @@ from mpvqc.comments.services import (
     USE_COMMENT_TYPES_DEFAULT,
     CommentsSettingsService,
     default_comment_types,
+    normalize_comment_type,
     validate_new_comment_type,
 )
 
@@ -41,7 +42,7 @@ class CommentTypeList:
     def append(self, text: str) -> int:
         position = self._model.rowCount()
         self._model.insertRow(position)
-        self._model.setData(self._model.index(position, 0), text)
+        self._model.setData(self._model.index(position, 0), normalize_comment_type(text))
         return position
 
     def remove(self, index: int) -> None:

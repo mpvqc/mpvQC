@@ -30,16 +30,25 @@ def default_comment_types() -> list[str]:
     ]
 
 
+def normalize_comment_type(comment_type: str) -> str:
+    return comment_type.strip()
+
+
 # Until something writes the key this run, an untyped read hands back the ini text, never the type that was stored
 def _read_comment_types(stored: object, default: Callable[[], list[str]]) -> list[str]:
     if stored is MISSING:
         return default()
     if isinstance(stored, list):
-        return [str(comment_type) for comment_type in stored]
+        return _normalize_stored([str(comment_type) for comment_type in stored])
     if isinstance(stored, str):
-        return [stored]
+        return _normalize_stored([stored])
     # a list the user emptied stores @Invalid(), which reads back as nothing
     return []
+
+
+def _normalize_stored(comment_types: list[str]) -> list[str]:
+    normalized = (normalize_comment_type(comment_type) for comment_type in comment_types)
+    return list(dict.fromkeys(comment_type for comment_type in normalized if comment_type))
 
 
 class CommentsSettingsService(QObject):

@@ -2,11 +2,12 @@
 #
 # SPDX-License-Identifier: GPL-3.0-or-later
 
+from pathlib import Path
 from typing import TYPE_CHECKING, NamedTuple
 
 import pytest
 
-from mpvqc.comments.services import CommentsSettingsService, default_comment_types
+from mpvqc.comments.services import CommentsSettingsService, default_comment_types, normalize_comment_type
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -20,6 +21,16 @@ def existing_settings_service(read_existing_settings) -> Callable[[str], Comment
         return CommentsSettingsService(read_existing_settings(content))
 
     return read
+
+
+@pytest.mark.parametrize("comment_type", ["Spelling", " Spelling", "Spelling ", "\tSpelling\n", "\u00a0Spelling\u3000"])
+def test_normalize_comment_type_removes_surrounding_whitespace(comment_type):
+    assert normalize_comment_type(comment_type) == "Spelling"
+
+
+def test_normalize_comment_type_keeps_inner_whitespace_and_case():
+    assert normalize_comment_type(" Spell  ing ") == "Spell  ing"
+    assert normalize_comment_type("spelling") == "spelling"
 
 
 def test_comment_types_default_to_the_shipped_types(comments_settings_service):
@@ -68,8 +79,14 @@ class ReadCase(NamedTuple):
         ReadCase(name="several", stored="Translation, Phrasing", expected=["Translation", "Phrasing"]),
         ReadCase(name="single", stored="Translation", expected=["Translation"]),
         ReadCase(name="emptied", stored="@Invalid()", expected=[]),
-        ReadCase(name="empty-text", stored="", expected=[""]),
+        ReadCase(name="empty-text", stored="", expected=[]),
         ReadCase(name="custom", stored="Custom type", expected=["Custom type"]),
+        ReadCase(name="surrounding-whitespace", stored='" Spelling\t", Phrasing', expected=["Spelling", "Phrasing"]),
+        ReadCase(name="single-surrounding-whitespace", stored='" Spelling "', expected=["Spelling"]),
+        ReadCase(name="repeat-after-trim", stored='Spelling, Phrasing, " Spelling"', expected=["Spelling", "Phrasing"]),
+        ReadCase(name="blank-after-trim", stored='Spelling, "  ", Phrasing', expected=["Spelling", "Phrasing"]),
+        ReadCase(name="inner-whitespace-and-case", stored="Spell  ing, spelling", expected=["Spell  ing", "spelling"]),
+        ReadCase(name="same-type-in-two-languages", stored="Note, Hinweis", expected=["Note", "Hinweis"]),
     ],
     ids=lambda case: case.name,
 )
@@ -80,6 +97,20 @@ def test_comment_types_stored_by_an_earlier_run_read_on(existing_settings_servic
     """)
 
     assert service.comment_types == case.expected
+
+
+def test_reading_comment_types_leaves_the_settings_file_as_stored(read_existing_settings):
+    store = read_existing_settings("""
+        [Common]
+        commentTypes=" Spelling", Spelling, "  "
+    """)
+    file = Path(store.fileName())
+    original = file.read_bytes()
+
+    assert CommentsSettingsService(store).comment_types == ["Spelling"]
+    store.sync()
+
+    assert file.read_bytes() == original
 
 
 def test_missing_comment_types_return_a_fresh_default_list_on_each_read(comments_settings_service, qsettings, make_spy):

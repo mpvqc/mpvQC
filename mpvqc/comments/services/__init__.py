@@ -16,6 +16,7 @@ from .settings import FALLBACK_COMMENT_TYPE as FALLBACK_COMMENT_TYPE
 from .settings import USE_COMMENT_TYPES_DEFAULT as USE_COMMENT_TYPES_DEFAULT
 from .settings import CommentsSettingsService as CommentsSettingsService
 from .settings import default_comment_types as default_comment_types
+from .settings import normalize_comment_type as normalize_comment_type
 from .store import StoreItem as StoreItem
 from .time_format_policy import TimeFormatPolicyService as TimeFormatPolicyService
 from .translator import reverse_translate_comment_type as reverse_translate_comment_type

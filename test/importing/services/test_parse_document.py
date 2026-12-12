@@ -34,6 +34,19 @@ def test_parse_document_reads_v1_document_with_version_written_as_float():
     assert isinstance(result, ParsedDocument)
 
 
+@pytest.mark.parametrize("comment_type", ["Custom Type", " Custom Type", "Custom Type\t", " Rechtschreibung "])
+def test_parse_document_reads_the_same_comment_type_from_classic_and_v1(comment_type: str):
+    classic = parse_document(f"[FILE]\n\n[DATA]\n[00:00:01] [{comment_type}] hello\n")
+    v1 = parse_document(
+        json.dumps({"version": 1, "comments": [{"time": "00:00:01.000", "type": comment_type, "text": "hello"}]})
+    )
+
+    assert isinstance(classic, ParsedDocument)
+    assert isinstance(v1, ParsedDocument)
+    assert [c.comment_type for c in classic.comments] == [c.comment_type for c in v1.comments]
+    assert len(v1.comments) == 1
+
+
 class InvalidCase(NamedTuple):
     name: str
     content: str
