@@ -393,7 +393,7 @@
     <message>
         <source>Import Error</source>
         <extracomment>Title of the import wizard dialog when no valid content can be imported</extracomment>
-        <translation>Import-Fehler</translation>
+        <translation>Importfehler</translation>
     </message>
     <message numerus="yes">
         <source>You&apos;re about to import &lt;b&gt;%Ln&lt;/b&gt; comment(s) into your current session. What do you want to do?</source>
