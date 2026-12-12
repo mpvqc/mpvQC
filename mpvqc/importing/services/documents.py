@@ -54,19 +54,31 @@ def parse_document(content: str) -> ParsedDocument | DocumentRejection:
 
     if not isinstance(data, dict):
         return DocumentMalformed(f"Expected a JSON object, got: {type(data).__name__}")
-    if "version" not in data:
-        return DocumentMalformed("Missing 'version'")
-
-    version = data["version"]
-    if type(version) is not int:
-        return DocumentMalformed(f"Expected 'version' to be an integer, got: {type(version).__name__}")
-    if version != 1:
-        return DocumentVersionUnsupported(version)
 
     try:
-        return parse_v1(data)
+        return _parse_versioned_document(data)
     except ValueError as error:
         return DocumentMalformed(str(error))
+
+
+def _parse_versioned_document(data: dict) -> ParsedDocument | DocumentVersionUnsupported:
+    match _parse_version(data):
+        case 1:
+            return parse_v1(data)
+        case version:
+            return DocumentVersionUnsupported(version)
+
+
+def _parse_version(data: dict) -> int:
+    match data:
+        case {"version": int(version)} if type(version) is int:
+            return version
+        case {"version": other}:
+            msg = f"Expected 'version' to be an integer, got: {type(other).__name__}"
+            raise ValueError(msg)
+        case _:
+            msg = "Missing 'version'"
+            raise ValueError(msg)
 
 
 def parse_classic(content: str) -> ParsedDocument:
