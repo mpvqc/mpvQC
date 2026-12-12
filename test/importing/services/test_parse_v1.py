@@ -133,6 +133,31 @@ INVALID_V1_DATA = [
         match="Expected 'text' of comment 0 at 00:00:01.000 to be a single line",
     ),
     InvalidCase(
+        name="lone surrogate in type",
+        data=make_data([{"time": "00:00:01.000", "type": "a\ud83db", "text": "t"}]),
+        match=r"Expected 'type' of comment 0 at 00:00:01.000 to be valid Unicode text, got: 'a\\ud83db'",
+    ),
+    InvalidCase(
+        name="lone surrogate in text",
+        data=make_data([{"time": "00:00:01.000", "type": "T", "text": "a\ud83db"}]),
+        match=r"Expected 'text' of comment 0 at 00:00:01.000 to be valid Unicode text, got: 'a\\ud83db'",
+    ),
+    InvalidCase(
+        name="lone low surrogate in text",
+        data=make_data([{"time": "00:00:01.000", "type": "T", "text": "a\ude00b"}]),
+        match=r"Expected 'text' of comment 0 at 00:00:01.000 to be valid Unicode text, got: 'a\\ude00b'",
+    ),
+    InvalidCase(
+        name="lone surrogate in video",
+        data=make_data([], video="/path/a\ud83db.mkv"),
+        match=r"Expected 'video' to be valid Unicode text, got: '/path/a\\ud83db.mkv'",
+    ),
+    InvalidCase(
+        name="lone surrogate in subtitle",
+        data=make_data([], subtitles=["/a.ass", "/path/a\ud83db.ass"]),
+        match=r"Expected 'subtitles' to be valid Unicode text, got: '/path/a\\ud83db.ass'",
+    ),
+    InvalidCase(
         name="video not a string",
         data=make_data([], video=123),
         match="Expected 'video'",

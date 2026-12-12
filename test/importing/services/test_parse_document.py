@@ -49,6 +49,27 @@ def test_parse_document_rejects_invalid_document(case: InvalidCase):
     assert isinstance(parse_document(case.content), DocumentMalformed)
 
 
+def test_parse_document_rejects_escaped_lone_surrogate():
+    content = r'{"version": 1, "comments": [{"time": "00:00:01.000", "type": "T", "text": "a\ud83db"}]}'
+
+    assert isinstance(parse_document(content), DocumentMalformed)
+
+
+def test_parse_document_reads_escaped_lone_surrogate_in_ignored_field():
+    content = r'{"version": 1, "generator": "a\ud83db", "comments": []}'
+
+    assert isinstance(parse_document(content), ParsedDocument)
+
+
+def test_parse_document_reads_escaped_surrogate_pair():
+    content = r'{"version": 1, "comments": [{"time": "00:00:01.000", "type": "T", "text": "a\ud83d\ude00b"}]}'
+
+    result = parse_document(content)
+
+    assert isinstance(result, ParsedDocument)
+    assert [c.comment for c in result.comments] == ["a😀b"]
+
+
 def test_parse_document_tells_null_version_from_missing_version():
     result = parse_document('{"version": null}')
 

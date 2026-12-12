@@ -133,6 +133,9 @@ def _parse_v1_video(data: dict) -> Path | None:
         case None:
             return None
         case str(video):
+            if not _is_valid_unicode(video):
+                msg = _invalid_unicode_message("'video'", video)
+                raise ValueError(msg)
             return Path(video)
         case other:
             msg = f"Expected 'video' to be a string, got: {type(other).__name__}"
@@ -144,6 +147,10 @@ def _parse_v1_subtitles(data: dict) -> tuple[Path, ...]:
         case None:
             return ()
         case list(subtitles) if all(isinstance(subtitle, str) for subtitle in subtitles):
+            for subtitle in subtitles:
+                if not _is_valid_unicode(subtitle):
+                    msg = _invalid_unicode_message("'subtitles'", subtitle)
+                    raise ValueError(msg)
             return tuple(Path(subtitle) for subtitle in subtitles)
         case _:
             msg = "Expected 'subtitles' to be a list of strings"
@@ -172,8 +179,14 @@ def _build_v1_comment(index: int, time: str, comment_type: str, text: str) -> Co
     if not comment_type:
         msg = f"Expected 'type' of comment {index} at {time} to be non-empty"
         raise ValueError(msg)
+    if not _is_valid_unicode(comment_type):
+        msg = _invalid_unicode_message(f"'type' of comment {index} at {time}", comment_type)
+        raise ValueError(msg)
     if "\n" in text or "\r" in text:
         msg = f"Expected 'text' of comment {index} at {time} to be a single line"
+        raise ValueError(msg)
+    if not _is_valid_unicode(text):
+        msg = _invalid_unicode_message(f"'text' of comment {index} at {time}", text)
         raise ValueError(msg)
 
     return Comment(
@@ -181,6 +194,18 @@ def _build_v1_comment(index: int, time: str, comment_type: str, text: str) -> Co
         comment_type=reverse_translate_comment_type(comment_type),
         comment=text,
     )
+
+
+def _is_valid_unicode(text: str) -> bool:
+    try:
+        text.encode("utf-8")
+    except UnicodeEncodeError:
+        return False
+    return True
+
+
+def _invalid_unicode_message(label: str, text: str) -> str:
+    return f"Expected {label} to be valid Unicode text, got: {text!a}"
 
 
 def _parse_string_to_milliseconds(time_string: str) -> int:
