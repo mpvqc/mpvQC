@@ -3,6 +3,9 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from pathlib import Path
+from typing import NamedTuple
+
+import pytest
 
 from mpvqc.importing.services import parse_classic
 
@@ -85,3 +88,23 @@ def test_parse_classic_translates_comment_type():
     result = parse_classic(content)
 
     assert result.comments[0].comment_type == "Phrasing"
+
+
+class EmptyTypeCase(NamedTuple):
+    name: str
+    line: str
+
+
+EMPTY_TYPE_CASES = [
+    EmptyTypeCase(name="empty brackets", line="[00:00:11][] a comment"),
+    EmptyTypeCase(name="blank brackets", line="[00:00:11][ ] a comment"),
+]
+
+
+@pytest.mark.parametrize("case", EMPTY_TYPE_CASES, ids=lambda case: case.name)
+def test_parse_classic_imports_empty_comment_type_as_note(case: EmptyTypeCase):
+    content = f"[FILE]\n\n[DATA]\n{case.line}\n"
+
+    result = parse_classic(content)
+
+    assert [(c.time, c.comment_type, c.comment) for c in result.comments] == [(11 * 1000, "Note", "a comment")]

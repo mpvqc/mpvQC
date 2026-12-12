@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from itertools import starmap
 from pathlib import Path
 
-from mpvqc.comments.services import reverse_translate_comment_type
+from mpvqc.comments.services import FALLBACK_COMMENT_TYPE, reverse_translate_comment_type
 from mpvqc.shared import Comment
 
 
@@ -110,7 +110,7 @@ def _parse_classic_comment(line: str) -> Comment | None:
         return None
 
     time = match.group("time").strip()
-    comment_type = match.group("type").strip()
+    comment_type = match.group("type").strip() or FALLBACK_COMMENT_TYPE
     comment = match.group("comment").strip()
 
     return Comment(
