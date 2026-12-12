@@ -176,7 +176,7 @@ def _parse_v1_comment(index: int, entry: object) -> Comment:
 
 
 def _build_v1_comment(index: int, time: str, comment_type: str, text: str) -> Comment:
-    if not _REGEX_V1_TIME.match(time):
+    if not _REGEX_V1_TIME.fullmatch(time):
         msg = f"Expected 'time' of comment {index} to be HH:MM:SS.mmm, got: {time!a}"
         raise ValueError(msg)
     if not comment_type:

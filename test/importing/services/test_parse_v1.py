@@ -121,6 +121,11 @@ INVALID_V1_DATA = [
         match="Expected 'time' of comment 0 to be HH:MM:SS.mmm, got: '00:75:01.000'",
     ),
     InvalidCase(
+        name="time with trailing newline",
+        data=make_data([{"time": "00:00:01.000\n", "type": "T", "text": "t"}]),
+        match=r"Expected 'time' of comment 0 to be HH:MM:SS.mmm, got: '00:00:01.000\\n'",
+    ),
+    InvalidCase(
         name="time as number",
         data=make_data([{"time": 1000, "type": "T", "text": "t"}]),
         match="Expected comment 0",
