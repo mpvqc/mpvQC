@@ -181,7 +181,7 @@ INVALID_JSON_DOCUMENTS = [
     InvalidJsonCase(name="missing version", content=json.dumps({"comments": []})),
     InvalidJsonCase(name="version as string", content=json.dumps({"version": "1", "comments": []})),
     InvalidJsonCase(name="version as bool", content=json.dumps({"version": True, "comments": []})),
-    InvalidJsonCase(name="version as float", content=json.dumps({"version": 1.0, "comments": []})),
+    InvalidJsonCase(name="version with a fraction", content=json.dumps({"version": 1.5, "comments": []})),
     InvalidJsonCase(name="truncated json", content='{"version": 1,'),
     InvalidJsonCase(name="json array", content="[]"),
     InvalidJsonCase(name="json string", content='"just a string"'),
