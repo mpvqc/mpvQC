@@ -118,6 +118,11 @@ INVALID_V1_DATA = [
         match="Expected comment 0",
     ),
     InvalidCase(
+        name="empty type",
+        data=make_data([{"time": "00:00:01.000", "type": "", "text": "t"}]),
+        match="Expected 'type' of comment 0 at 00:00:01.000 to be non-empty",
+    ),
+    InvalidCase(
         name="text with newline",
         data=make_data([{"time": "00:00:01.000", "type": "T", "text": "a\nb"}]),
         match="Expected 'text' of comment 0 at 00:00:01.000 to be a single line",
