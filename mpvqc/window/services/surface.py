@@ -30,7 +30,7 @@ class SurfaceHandler(Protocol):
 class NoSurfaceHandler:
     """For platforms where the app draws no frame of its own."""
 
-    def read_surface(self, window: QWindow) -> SurfaceSnapshot:  # ruff: ignore[unused-method-argument]
+    def read_surface(self, window: QWindow) -> SurfaceSnapshot:  # ruff: ignore[unused-method-parameter]
         return NO_OWN_FRAME
 
     def on_surface_changed(self, callback: Callable[[SurfaceSnapshot], None]) -> None:

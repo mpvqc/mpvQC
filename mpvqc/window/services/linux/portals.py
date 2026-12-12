@@ -123,7 +123,7 @@ class SettingsPortal:
 
         dbus_variant = reply.arguments()[0]
 
-        if portal_version >= 2:  # ruff: ignore[if-else-block-instead-of-if-exp, magic-value-comparison]
+        if portal_version >= 2:  # ruff: ignore[if-else-assignment-to-same-variable, magic-value-comparison]
             value = dbus_variant.variant()
         else:
             value = dbus_variant.variant().variant()

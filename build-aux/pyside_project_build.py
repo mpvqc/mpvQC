@@ -38,7 +38,7 @@ def _check_qml_decorators(py_file: Path) -> tuple[bool, Any]:
     context.qobject_derived = list(_BASE_QOBJECT_DERIVED)
     try:
         data = metaobjectdump.parse_file(py_file, context, suppress_file=True)
-    except Exception as e:  # ruff: ignore[blind-except]
+    except Exception as e:  # ruff: ignore[catch-exception-or-base-exception]
         print(f"{type(e).__name__}: parsing {py_file}: {e}", file=sys.stderr)
         sys.exit(1)
 
