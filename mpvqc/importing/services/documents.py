@@ -169,6 +169,9 @@ def _parse_v1_comment(index: int, entry: object) -> Comment:
 
 
 def _build_v1_comment(index: int, time: str, comment_type: str, text: str) -> Comment:
+    if not comment_type:
+        msg = f"Expected 'type' of comment {index} at {time} to be non-empty"
+        raise ValueError(msg)
     if "\n" in text or "\r" in text:
         msg = f"Expected 'text' of comment {index} at {time} to be a single line"
         raise ValueError(msg)
