@@ -6,8 +6,11 @@ module io.github.mpvqc.mpvQC.MessageBoxes
 
 MpvqcMessageBoxLoader 1.0 MpvqcMessageBoxLoader.qml
 
+internal MpvqcBackupErrorMessageBox MpvqcBackupErrorMessageBox.qml
 internal MpvqcExportErrorMessageBox MpvqcExportErrorMessageBox.qml
+internal MpvqcExportTemplateErrorMessageBox MpvqcExportTemplateErrorMessageBox.qml
 internal MpvqcCustomExportMessageBox MpvqcCustomExportMessageBox.qml
 internal MpvqcQuitMessageBox MpvqcQuitMessageBox.qml
 internal MpvqcResetMessageBox MpvqcResetMessageBox.qml
+internal MpvqcSaveErrorMessageBox MpvqcSaveErrorMessageBox.qml
 internal MpvqcVersionCheckMessageBox MpvqcVersionCheckMessageBox.qml

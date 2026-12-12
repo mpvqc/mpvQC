@@ -5,4 +5,5 @@
 from .backup_dialog import MpvqcExportBackupDialogViewModel as MpvqcExportBackupDialogViewModel
 from .backup_timer import MpvqcExportBackupTimerViewModel as MpvqcExportBackupTimerViewModel
 from .export_settings_dialog import MpvqcExportSettingsDialogViewModel as MpvqcExportSettingsDialogViewModel
+from .failure_relay import MpvqcExportFailureRelayViewModel as MpvqcExportFailureRelayViewModel
 from .file_dialog import MpvqcExportFileDialogViewModel as MpvqcExportFileDialogViewModel

@@ -22,10 +22,28 @@ MpvqcOverlayLoader {
         root.open(root._urlsByKind[kind]);
     }
 
-    function openExportErrorMessageBox(errorMessage: string, errorLine: int): void {
+    function openSaveErrorMessageBox(reason: string): void {
+        root.open(Qt.resolvedUrl("MpvqcSaveErrorMessageBox.qml"), {
+            reason: reason
+        });
+    }
+
+    function openExportErrorMessageBox(reason: string): void {
         root.open(Qt.resolvedUrl("MpvqcExportErrorMessageBox.qml"), {
+            reason: reason
+        });
+    }
+
+    function openExportTemplateErrorMessageBox(errorMessage: string, errorLine: int): void {
+        root.open(Qt.resolvedUrl("MpvqcExportTemplateErrorMessageBox.qml"), {
             errorMessage: errorMessage,
             errorLine: errorLine
+        });
+    }
+
+    function openBackupErrorMessageBox(reason: string): void {
+        root.open(Qt.resolvedUrl("MpvqcBackupErrorMessageBox.qml"), {
+            reason: reason
         });
     }
 }

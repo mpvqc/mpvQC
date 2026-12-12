@@ -119,6 +119,18 @@ class MpvqcTestBridge(QObject):
     def tempSavePath(self) -> QUrl:
         return QUrl.fromLocalFile(str(artifacts.temp_save_path()))
 
+    @Slot(result=QUrl)
+    def unwritableSavePath(self) -> QUrl:
+        return QUrl.fromLocalFile(str(artifacts.unwritable_save_path()))
+
+    @Slot()
+    def removeBackupFolder(self) -> None:
+        artifacts.remove_directory(inject.instance(ApplicationPathsService).dir_backup)
+
+    @Slot(str)
+    def failBackup(self, reason: str) -> None:
+        inject.instance(ExportService).backup_failed.emit(reason)
+
     @Slot(QUrl, str, result=bool)
     def fileContains(self, url: QUrl, text: str) -> bool:
         return artifacts.file_contains(Path(url.toLocalFile()), text)

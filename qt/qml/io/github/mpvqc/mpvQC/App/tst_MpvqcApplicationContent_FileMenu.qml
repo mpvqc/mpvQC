@@ -208,6 +208,33 @@ TestCase {
         dialog.selectedFile = it.bridge.tempSavePath();
         it.dialog.accept(dialog);
 
+        it.find.openedDialog(control, "exportTemplateErrorMessageBox");
+    }
+
+    function test_failedSave_opensSaveErrorMessageBox(): void {
+        const control = it.makeControl();
+        it.comment.add(control, "Translation", "hello");
+
+        it.menu.trigger(control, "fileMenu", "saveQcDocumentAsMenuItem");
+
+        const dialog = it.find.openedDialog(control, "saveDocumentFileDialog");
+        dialog.selectedFile = it.bridge.unwritableSavePath();
+        it.dialog.accept(dialog);
+
+        it.find.openedDialog(control, "saveErrorMessageBox");
+        verify(!it.bridge.saved, "a failed save must not mark the session as saved");
+    }
+
+    function test_failedClassicExport_opensExportErrorMessageBox(): void {
+        const control = it.makeControl();
+        it.comment.add(control, "Translation", "hello");
+
+        it.menu.triggerSubItemByText(control, "fileMenu", "exportQcDocumentMenu", "mpvQC Classic");
+
+        const dialog = it.find.openedDialog(control, "exportClassicDocumentFileDialog");
+        dialog.selectedFile = it.bridge.unwritableSavePath();
+        it.dialog.accept(dialog);
+
         it.find.openedDialog(control, "exportErrorMessageBox");
     }
 

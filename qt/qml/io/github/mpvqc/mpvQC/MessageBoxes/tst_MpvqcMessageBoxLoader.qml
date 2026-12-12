@@ -7,6 +7,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import QtTest
 
+import io.github.mpvqc.mpvQC.Components
 import io.github.mpvqc.mpvQC.Python
 
 TestCase {
@@ -35,14 +36,24 @@ TestCase {
     function test_openMessageBox_data(): var {
         return [
             {
+                tag: "backup-error",
+                open: control => control.openBackupErrorMessageBox("reason"),
+                objectName: "backupErrorMessageBox"
+            },
+            {
                 tag: "custom-export",
                 open: control => control.openMessageBox(MpvqcMessageBoxKind.MessageBoxKind.CUSTOM_EXPORT),
                 objectName: "customExportMessageBox"
             },
             {
                 tag: "export-error",
-                open: control => control.openExportErrorMessageBox("message", 1),
+                open: control => control.openExportErrorMessageBox("reason"),
                 objectName: "exportErrorMessageBox"
+            },
+            {
+                tag: "export-template-error",
+                open: control => control.openExportTemplateErrorMessageBox("message", 1),
+                objectName: "exportTemplateErrorMessageBox"
             },
             {
                 tag: "quit",
@@ -53,6 +64,11 @@ TestCase {
                 tag: "reset",
                 open: control => control.openMessageBox(MpvqcMessageBoxKind.MessageBoxKind.RESET),
                 objectName: "resetMessageBox"
+            },
+            {
+                tag: "save-error",
+                open: control => control.openSaveErrorMessageBox("reason"),
+                objectName: "saveErrorMessageBox"
             },
             {
                 tag: "version-check",
@@ -69,6 +85,38 @@ TestCase {
 
         waitUntilOpened(control);
         compare(control.item.objectName, data.objectName);
+        testCase.bridge.waitForBackgroundJobs();
+    }
+
+    function test_errorMessageBoxNamesTheReason_data(): var {
+        return [
+            {
+                tag: "backup-error",
+                open: control => control.openBackupErrorMessageBox("reason"),
+                title: "Backup Error"
+            },
+            {
+                tag: "export-error",
+                open: control => control.openExportErrorMessageBox("reason"),
+                title: "Export Error"
+            },
+            {
+                tag: "save-error",
+                open: control => control.openSaveErrorMessageBox("reason"),
+                title: "Save Error"
+            }
+        ];
+    }
+
+    function test_errorMessageBoxNamesTheReason(data): void {
+        const control = makeControl();
+
+        data.open(control);
+
+        waitUntilOpened(control);
+        const messageBox = control.item as MpvqcMessageBox;
+        compare(messageBox.title, data.title);
+        verify(messageBox.text.endsWith("\n\nreason"), "the message box must name the reason");
         testCase.bridge.waitForBackgroundJobs();
     }
 
