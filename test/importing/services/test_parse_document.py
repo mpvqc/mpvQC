@@ -28,6 +28,12 @@ def test_parse_document_reads_v1_document():
     assert [(c.time, c.comment) for c in result.comments] == [(20_000, "x")]
 
 
+def test_parse_document_reads_v1_document_with_version_written_as_float():
+    result = parse_document('{"version": 1.0, "comments": []}')
+
+    assert isinstance(result, ParsedDocument)
+
+
 class InvalidCase(NamedTuple):
     name: str
     content: str
@@ -100,6 +106,13 @@ def test_parse_document_rejects_unsupported_version():
 
     assert isinstance(result, DocumentVersionUnsupported)
     assert result.version == 999
+
+
+def test_parse_document_rejects_unsupported_version_written_as_float():
+    result = parse_document('{"version": 2.0}')
+
+    assert isinstance(result, DocumentVersionUnsupported)
+    assert result.version == 2
 
 
 json_scalars = st.one_of(st.none(), st.booleans(), st.integers(), st.floats(), st.text())

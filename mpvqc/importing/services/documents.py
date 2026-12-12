@@ -73,6 +73,8 @@ def _parse_version(data: dict) -> int:
     match data:
         case {"version": int(version)} if type(version) is int:
             return version
+        case {"version": float(version)} if version.is_integer():
+            return int(version)
         case {"version": other}:
             msg = f"Expected 'version' to be an integer, got: {type(other).__name__}"
             raise ValueError(msg)
