@@ -26,6 +26,12 @@ class ValidationCase(NamedTuple):
             expected_error="A comment type must not be blank",
         ),
         ValidationCase(
+            name="a type of only spaces is rejected",
+            new_comment_type="   ",
+            existing_comment_types=[],
+            expected_error="A comment type must not be blank",
+        ),
+        ValidationCase(
             name="square brackets are rejected",
             new_comment_type="New Comment [Type",
             existing_comment_types=[],

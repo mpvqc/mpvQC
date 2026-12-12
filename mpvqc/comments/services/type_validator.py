@@ -13,7 +13,7 @@ _FORBIDDEN_CHARACTERS_PATTERN = re.compile(f"[{re.escape(_FORBIDDEN_CHARACTERS)}
 
 
 def validate_new_comment_type(new_comment_type: str, existing_comment_types: list[str]) -> str | None:
-    if not new_comment_type:
+    if not new_comment_type.strip():
         return QCoreApplication.translate("CommentTypesDialog", "A comment type must not be blank")
     if _FORBIDDEN_CHARACTERS_PATTERN.search(new_comment_type):
         message = QCoreApplication.translate("CommentTypesDialog", "Characters '{}' not allowed")
