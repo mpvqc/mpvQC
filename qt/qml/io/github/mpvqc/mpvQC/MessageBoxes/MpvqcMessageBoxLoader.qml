@@ -13,7 +13,6 @@ MpvqcOverlayLoader {
 
     readonly property var _urlsByKind: ({
             [MpvqcMessageBoxKind.MessageBoxKind.CUSTOM_EXPORT]: Qt.resolvedUrl("MpvqcCustomExportMessageBox.qml"),
-            [MpvqcMessageBoxKind.MessageBoxKind.EXPORT_ERROR]: Qt.resolvedUrl("MpvqcExportErrorMessageBox.qml"),
             [MpvqcMessageBoxKind.MessageBoxKind.QUIT]: Qt.resolvedUrl("MpvqcQuitMessageBox.qml"),
             [MpvqcMessageBoxKind.MessageBoxKind.RESET]: Qt.resolvedUrl("MpvqcResetMessageBox.qml"),
             [MpvqcMessageBoxKind.MessageBoxKind.VERSION_CHECK]: Qt.resolvedUrl("MpvqcVersionCheckMessageBox.qml")
@@ -24,7 +23,7 @@ MpvqcOverlayLoader {
     }
 
     function openExportErrorMessageBox(errorMessage: string, errorLine: int): void {
-        root.open(root._urlsByKind[MpvqcMessageBoxKind.MessageBoxKind.EXPORT_ERROR], {
+        root.open(Qt.resolvedUrl("MpvqcExportErrorMessageBox.qml"), {
             errorMessage: errorMessage,
             errorLine: errorLine
         });
