@@ -189,6 +189,9 @@ def _build_v1_comment(index: int, time: str, comment_type: str, text: str) -> Co
         msg = _invalid_unicode_message(f"'text' of comment {index} at {time}", text)
         raise ValueError(msg)
 
+    if not comment_type.strip():
+        comment_type = FALLBACK_COMMENT_TYPE
+
     return Comment(
         time=_parse_subsecond_string_to_milliseconds(time),
         comment_type=reverse_translate_comment_type(comment_type),

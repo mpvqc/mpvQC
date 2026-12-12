@@ -40,6 +40,14 @@ def test_parse_v1_translates_comment_type():
     assert result.comments[0].comment_type == "Phrasing"
 
 
+def test_parse_v1_imports_blank_comment_type_as_note():
+    data = make_data([{"time": "00:00:01.000", "type": "   ", "text": "x"}])
+
+    result = parse_v1(data)
+
+    assert [(c.time, c.comment_type, c.comment) for c in result.comments] == [(1000, "Note", "x")]
+
+
 def test_parse_v1_video_and_subtitles():
     data = make_data([], video="/path/to/video.mkv", subtitles=["/a.ass", "/b.ass"])
 
