@@ -737,6 +737,11 @@
         <translation>Error de exportación</translation>
     </message>
     <message>
+        <source>The document could not be exported.</source>
+        <extracomment>Shown when writing an exported QC document fails (permission denied, disk full, target directory missing, internal error). The reason follows in a second paragraph (probably in English).</extracomment>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>Error at line %1: %2</source>
         <extracomment>%1 will be the line nr of the error, %2 will be the error message (probably in English)</extracomment>
         <translation>Error en la línea %1: %2</translation>
@@ -764,9 +769,22 @@
         <translation>La plantilla de exportación no pudo ser leída.</translation>
     </message>
     <message>
+        <source>Save Error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
         <source>The document could not be saved.</source>
-        <extracomment>Shown when writing the QC document fails (permission denied, disk full, target directory missing). The technical detail is logged, not surfaced.</extracomment>
+        <extracomment>Shown when saving the QC document fails (permission denied, disk full, target directory missing, internal error). The reason follows in a second paragraph (probably in English).</extracomment>
         <translation>El documento no pudo ser guardado.</translation>
+    </message>
+    <message>
+        <source>Backup Error</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>The backup could not be written.</source>
+        <extracomment>Shown when a periodic backup of the QC document fails (permission denied, disk full, internal error). The reason follows in a second paragraph (probably in English).</extracomment>
+        <translation type="unfinished"></translation>
     </message>
 </context>
 <context>
