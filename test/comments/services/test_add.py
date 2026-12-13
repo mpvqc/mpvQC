@@ -3,6 +3,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 from mpvqc.comments.services import NoViewAction, QuickSelection, QuickSelectionAndEdit
+from mpvqc.shared import Comment
 
 
 def test_add_comment(comments):
@@ -81,3 +82,15 @@ def test_add_comment_undo_redo_fires_signals(comments, make_spy):
 
     assert spy.count() == 1
     assert spy.at(invocation=0, argument=0) == QuickSelection(row=5)
+
+
+def test_add_row_stores_normalized_time_and_type(make_comments):
+    comments = make_comments(set_comments=[])
+
+    comments.add_row(-5, "  ")
+    comments.add_row(360_000_000, " Spelling ")
+
+    assert comments.comments() == (
+        Comment(time=0, comment_type="Note", comment=""),
+        Comment(time=359_999_999, comment_type="Spelling", comment=""),
+    )

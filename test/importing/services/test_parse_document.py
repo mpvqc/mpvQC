@@ -5,10 +5,13 @@
 import json
 from typing import NamedTuple
 
+import inject
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from mpvqc.comments.models import CommentStore
+from mpvqc.comments.services import CommentsService, Found
 from mpvqc.importing.services import DocumentMalformed, DocumentVersionUnsupported, ParsedDocument, parse_document
 
 
@@ -17,6 +20,27 @@ def test_parse_document_reads_classic_document_by_its_header():
 
     assert isinstance(result, ParsedDocument)
     assert [(c.time, c.comment) for c in result.comments] == [(10_000, "a comment")]
+
+
+def test_imported_soft_hyphen_is_removed_so_a_search_finds_the_visible_word(common_bindings_with):
+    common_bindings_with()
+    content = json.dumps(
+        {
+            "version": 1,
+            "comments": [{"time": "00:00:20.000", "type": "Spelling", "text": "Sil\u00adben\u00adtren\u00adnung"}],
+        },
+        ensure_ascii=False,
+    )
+    comments = CommentsService(inject.instance(CommentStore))
+
+    result = parse_document(content)
+    assert isinstance(result, ParsedDocument)
+    comments.import_comments(result.comments)
+
+    assert [comment.comment for comment in comments.comments()] == ["Silbentrennung"]
+    assert comments.search("Silbentrennung", include_current_row=True, top_down=True) == Found(
+        index=0, current=1, total=1
+    )
 
 
 def test_parse_document_reads_v1_document():

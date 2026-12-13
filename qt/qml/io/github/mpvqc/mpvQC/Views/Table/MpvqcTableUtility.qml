@@ -13,7 +13,6 @@ QtObject {
     property var viewModel: MpvqcCommentTableTimeFormatViewModel {}
 
     readonly property bool useLongFormat: viewModel.useLongFormat
-    readonly property var _reForbidden: /[\u00AD\r\n]/gi
     readonly property var _reStyledTextSpecial: /[&<>\s]/g
 
     readonly property var _highlightCache: ({
@@ -32,16 +31,6 @@ QtObject {
         const s = seconds < 10 ? '0' + seconds : '' + seconds;
 
         return useLongFormat ? h + ':' + m + ':' + s : m + ':' + s;
-    }
-
-    /**
-     * Replace some characters:
-     *  - soft hyphen (\xad); When copying from Duden they include these :|
-     *  - carriage return
-     *  - newline
-     */
-    function sanitizeText(text: string): string {
-        return text.replace(_reForbidden, "");
     }
 
     function highlightComment(comment: string, highlightedText: string): string {

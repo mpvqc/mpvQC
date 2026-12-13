@@ -7,8 +7,9 @@ from dataclasses import dataclass, replace
 import inject
 from PySide6.QtCore import QObject, Signal, Slot
 
+from .rules import FALLBACK_COMMENT_TYPE
 from .service import CommentsService
-from .settings import FALLBACK_COMMENT_TYPE, CommentsSettingsService
+from .settings import CommentsSettingsService
 
 
 @dataclass(frozen=True)

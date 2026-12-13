@@ -294,7 +294,7 @@ TestCase {
     }
 
     function test_deleteLongPreviewScrollsAboveButtons(): void {
-        const text = "Full comment preview. ".repeat(100);
+        const text = "Full comment preview. ".repeat(100).trim();
         _helpers.bridge.importComments([
             {
                 time: 6000,

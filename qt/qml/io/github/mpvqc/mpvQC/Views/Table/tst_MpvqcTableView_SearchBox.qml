@@ -64,6 +64,41 @@ TestCase {
         return comments.map((_c, i) => i).filter(i => comments[i].comment.includes("review"));
     }
 
+    function test_fieldShowsCleanedQuery_data(): list<var> {
+        return [
+            {
+                tag: "soft-hyphen",
+                pasted: "re\u00adview"
+            },
+            {
+                tag: "line-feed",
+                pasted: "re\nview"
+            },
+            {
+                tag: "lone-surrogate",
+                pasted: "re\ud800view"
+            },
+        ];
+    }
+
+    function test_fieldShowsCleanedQuery(data): void {
+        const textField = _find.searchTextField(control);
+
+        textField.text = data.pasted;
+
+        compare(textField.text, "review");
+        verify(_find.searchStatusLabel(control).text.endsWith("/3"));
+    }
+
+    function test_fieldShowsCleanedQueryWhenItMatchesTheLastOne(): void {
+        const textField = _find.searchTextField(control);
+        _helpers.typeWord("review");
+
+        textField.text = "review\u00ad";
+
+        compare(textField.text, "review");
+    }
+
     function test_selectNext_data(): list<var> {
         return [
             {

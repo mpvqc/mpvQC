@@ -8,13 +8,14 @@ from PySide6.QtCore import QT_TRANSLATE_NOOP, QObject, Signal
 
 from mpvqc.settings import MISSING, Setting, read_bool
 
+from .rules import FALLBACK_COMMENT_TYPE, normalize_comment_type
+
 if TYPE_CHECKING:
     from collections.abc import Callable
 
     from PySide6.QtCore import QSettings
 
 
-FALLBACK_COMMENT_TYPE = str(QT_TRANSLATE_NOOP("CommentTypes", "Note"))
 USE_COMMENT_TYPES_DEFAULT = True
 
 
@@ -28,10 +29,6 @@ def default_comment_types() -> list[str]:
         str(QT_TRANSLATE_NOOP("CommentTypes", "Typeset")),
         FALLBACK_COMMENT_TYPE,
     ]
-
-
-def normalize_comment_type(comment_type: str) -> str:
-    return comment_type.strip()
 
 
 # Until something writes the key this run, an untyped read hands back the ini text, never the type that was stored

@@ -4,13 +4,24 @@
 
 import json
 import re
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import NamedTuple
 
 import pytest
+from hypothesis import given
+from hypothesis import strategies as st
 from jsonschema import Draft202012Validator, ValidationError
 
-from mpvqc.exporting.services import read_shipped_export_template, render_backup, render_template, render_v1
+from mpvqc.comments.models import CommentStore
+from mpvqc.comments.services import CommentsService
+from mpvqc.exporting.services import (
+    ExportSnapshot,
+    read_shipped_export_template,
+    render_backup,
+    render_template,
+    render_v1,
+)
 from mpvqc.importing.services import read_documents
 from mpvqc.shared import Comment
 
@@ -63,6 +74,62 @@ def test_rendered_documents_validate_against_schema(make_snapshot, validator, ca
     document = json.loads(render_v1(snapshot))
 
     validator.validate(document)
+
+
+# Surrogates included: QML hands over whatever a paste held
+wild_text = st.text(st.one_of(st.characters(exclude_categories=[]), st.sampled_from("\n\r\u00ad\ud800\udfff \t")))
+wild_times = st.integers()
+wild_comments = st.builds(Comment, time=wild_times, comment_type=wild_text, comment=wild_text)
+
+
+class WildEdit(NamedTuple):
+    added_at: int
+    added_as: str
+    text: str
+    retyped_as: str
+    retimed_to: int
+
+
+wild_edits = st.builds(
+    WildEdit,
+    added_at=wild_times,
+    added_as=wild_text,
+    text=wild_text,
+    retyped_as=wild_text,
+    retimed_to=wild_times,
+)
+
+
+@pytest.mark.fuzz
+@given(imported=st.lists(wild_comments), edits=st.lists(wild_edits))
+def test_whatever_enters_the_comments_service_saves_as_a_valid_document(validator, imported, edits):
+    comments = CommentsService(CommentStore())
+    comments.import_comments(imported)
+    for edit in edits:
+        comments.add_row(edit.added_at, edit.added_as)
+        comments.update_comment(comments.selection.row, edit.text)
+        comments.update_comment_type(comments.selection.row, edit.retyped_as)
+        comments.update_time(comments.selection.row, edit.retimed_to)
+    snapshot = ExportSnapshot(
+        captured_at=datetime(2026, 1, 1, tzinfo=UTC),
+        write_header_date=False,
+        write_header_generator=False,
+        write_header_nickname=False,
+        write_header_video_path=False,
+        write_header_subtitles=False,
+        nickname=None,
+        video_path=None,
+        external_subtitles=(),
+        generator="mpvQC 0.0.0",
+        comments=comments.comments(),
+    )
+
+    for render in (render_v1, render_backup):
+        rendered = render(snapshot)
+
+        assert len(json.loads(rendered)["comments"]) == len(imported) + len(edits)
+        validator.validate(json.loads(rendered))
+        rendered.encode("utf-8")
 
 
 class SchemaViolationCase(NamedTuple):

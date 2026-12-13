@@ -10,6 +10,7 @@ from PySide6.QtCore import QObject, QSignalBlocker, Signal
 from mpvqc.session import SessionService
 
 from .history import Applied, FocusFirst, History, NoStep
+from .rules import comment_type_or_fallback, normalize_comment, normalize_text, normalize_time
 from .search import CommentSearchEngine
 from .selection import SelectionCell
 from .steps import (
@@ -68,18 +69,25 @@ class CommentsService(QObject):
         return self._search.search(query, include_current_row=include_current_row, top_down=top_down)
 
     def add_row(self, time: int, comment_type: str) -> None:
-        step = AddComment.build(self._store, time=time, comment_type=comment_type)
+        step = AddComment.build(
+            self._store,
+            time=normalize_time(time),
+            comment_type=comment_type_or_fallback(comment_type),
+        )
         self._emit_applied(self._history.push(step))
 
     def update_comment(self, row: int, comment: str) -> None:
-        self._emit_applied(self._history.update_text(row, comment))
+        text = normalize_text(comment)
+        if text == self.comment_at(row).comment:
+            return
+        self._emit_applied(self._history.update_text(row, text))
 
     def update_comment_type(self, row: int, comment_type: str) -> None:
-        step = UpdateType.build(self._store, row=row, new_comment_type=comment_type)
+        step = UpdateType.build(self._store, row=row, new_comment_type=comment_type_or_fallback(comment_type))
         self._emit_applied(self._history.push(step))
 
     def update_time(self, row: int, new_time: int) -> None:
-        step = UpdateTime.build(self._store, row=row, new_time=new_time)
+        step = UpdateTime.build(self._store, row=row, new_time=normalize_time(new_time))
         self._emit_applied(self._history.push(step))
 
     def remove_row(self, row: int) -> None:
@@ -92,7 +100,7 @@ class CommentsService(QObject):
         self.about_to_import.emit()
         step = ImportComments.build(
             self._store,
-            comments=comments,
+            comments=[normalize_comment(comment) for comment in comments],
             previously_selected_row=self._selection.row,
         )
         self._emit_applied(self._history.push(step))
