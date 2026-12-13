@@ -166,6 +166,7 @@ files = [
     "mpvqc/comments/services/history.py",
     "mpvqc/comments/services/resetter.py",
     "mpvqc/comments/services/roles.py",
+    "mpvqc/comments/services/rules.py",
     "mpvqc/comments/services/search.py",
     "mpvqc/comments/services/selection.py",
     "mpvqc/comments/services/service.py",

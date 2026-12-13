@@ -64,12 +64,7 @@ Popup {
         if (!acceptValue)
             return;
 
-        const text = _textField.text.trim();
-        const sanitizedText = MpvqcTableUtility.sanitizeText(text);
-
-        if (root.currentComment !== sanitizedText) {
-            root.viewModel.updateComment(root.currentListIndex, sanitizedText);
-        }
+        root.viewModel.updateComment(root.currentListIndex, _textField.text);
     }
 
     onOpened: {

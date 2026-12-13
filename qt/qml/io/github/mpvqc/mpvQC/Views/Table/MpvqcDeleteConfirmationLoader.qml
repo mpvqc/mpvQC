@@ -121,7 +121,7 @@ Loader {
                         Label {
                             objectName: "deletePreview"
 
-                            readonly property bool hasComment: root.commentText.trim().length > 0
+                            readonly property bool hasComment: root.commentText.length > 0
 
                             //: This is displayed as a fallback in the delete confirmation box when the actual comment is empty.
                             text: hasComment ? root.commentText : qsTranslate("MessageBoxes", "No text available")

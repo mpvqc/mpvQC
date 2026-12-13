@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, NamedTuple
 
 import pytest
 
-from mpvqc.comments.services import CommentsSettingsService, default_comment_types, normalize_comment_type
+from mpvqc.comments.services import CommentsSettingsService, default_comment_types
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -21,16 +21,6 @@ def existing_settings_service(read_existing_settings) -> Callable[[str], Comment
         return CommentsSettingsService(read_existing_settings(content))
 
     return read
-
-
-@pytest.mark.parametrize("comment_type", ["Spelling", " Spelling", "Spelling ", "\tSpelling\n", "\u00a0Spelling\u3000"])
-def test_normalize_comment_type_removes_surrounding_whitespace(comment_type):
-    assert normalize_comment_type(comment_type) == "Spelling"
-
-
-def test_normalize_comment_type_keeps_inner_whitespace_and_case():
-    assert normalize_comment_type(" Spell  ing ") == "Spell  ing"
-    assert normalize_comment_type("spelling") == "spelling"
 
 
 def test_comment_types_default_to_the_shipped_types(comments_settings_service):

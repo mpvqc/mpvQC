@@ -186,3 +186,14 @@ def test_slots_forward_flags_and_reuse_the_stored_query(view_model, comments_ser
 
     view_model.selectPrevious()
     assert comments_service_mock.calls[-1] == SearchCall(query="Query", include_current_row=False, top_down=False)
+
+
+def test_search_normalizes_the_query_and_reuses_it(view_model, comments_service_mock):
+    view_model.search(" soft\u00adhyphen\n")
+
+    assert view_model.searchQuery == " softhyphen"
+    assert comments_service_mock.calls[-1].query == " softhyphen"
+
+    view_model.selectNext()
+
+    assert comments_service_mock.calls[-1].query == " softhyphen"

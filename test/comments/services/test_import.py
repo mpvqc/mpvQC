@@ -126,3 +126,19 @@ def test_import_comments_undo_redo_fires_signals(comments, make_spy):
 
     assert spy.count() == 1
     assert spy.at(invocation=0, argument=0) == QuickSelection(row=5)
+
+
+def test_import_stores_normalized_comments(make_comments):
+    comments = make_comments(set_comments=[])
+
+    comments.import_comments(
+        (
+            Comment(time=-1, comment_type=" \ud800 ", comment=" soft\u00adhyphen\r\n"),
+            Comment(time=360_000_000, comment_type=" Spelling ", comment="lone\udfffsurrogate"),
+        )
+    )
+
+    assert comments.comments() == (
+        Comment(time=0, comment_type="Note", comment="softhyphen"),
+        Comment(time=359_999_999, comment_type="Spelling", comment="lonesurrogate"),
+    )

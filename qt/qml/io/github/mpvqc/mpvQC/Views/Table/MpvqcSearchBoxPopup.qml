@@ -146,11 +146,10 @@ Popup {
             ContextMenu.menu: null
 
             onTextChanged: {
-                const sanitized = MpvqcTableUtility.sanitizeText(text);
-                if (sanitized !== text) {
-                    text = sanitized;
-                } else {
-                    root.viewModel.search(text);
+                root.viewModel.search(text);
+                // No binding: the cleaned query can equal the last one, and then no change signal fires.
+                if (text !== root.viewModel.searchQuery) {
+                    text = root.viewModel.searchQuery;
                 }
             }
         }

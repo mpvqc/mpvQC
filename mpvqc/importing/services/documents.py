@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from itertools import starmap
 from pathlib import Path
 
-from mpvqc.comments.services import FALLBACK_COMMENT_TYPE, normalize_comment_type, reverse_translate_comment_type
+from mpvqc.comments.services import comment_type_or_fallback, is_single_line, reverse_translate_comment_type
 from mpvqc.shared import Comment
 
 
@@ -198,7 +198,7 @@ def _build_v1_comment(index: int, time: str, comment_type: str, text: str) -> Co
     if not _is_valid_unicode(comment_type):
         msg = _invalid_unicode_message(f"'type' of comment {index} at {time}", comment_type)
         raise ValueError(msg)
-    if "\n" in text or "\r" in text:
+    if not is_single_line(text):
         msg = f"Expected 'text' of comment {index} at {time} to be a single line"
         raise ValueError(msg)
     if not _is_valid_unicode(text):
@@ -213,7 +213,7 @@ def _build_v1_comment(index: int, time: str, comment_type: str, text: str) -> Co
 
 
 def _read_comment_type(written: str) -> str:
-    comment_type = normalize_comment_type(written) or FALLBACK_COMMENT_TYPE
+    comment_type = comment_type_or_fallback(written)
     return reverse_translate_comment_type(comment_type)
 
 

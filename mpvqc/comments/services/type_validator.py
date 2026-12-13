@@ -6,7 +6,7 @@ import re
 
 from PySide6.QtCore import QCoreApplication
 
-from .settings import normalize_comment_type
+from .rules import normalize_comment_type
 from .translator import reverse_translate_comment_type
 
 _FORBIDDEN_CHARACTERS = "[]"

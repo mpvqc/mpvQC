@@ -271,6 +271,13 @@ TestCase {
         _expect.isNotEditing(control);
     }
 
+    function test_returnCommitsNormalizedComment(): void {
+        _find.commentTextArea(control).text = "  soft\u00adhyphen\nline ";
+        keyPress(Qt.Key_Return);
+        _wait.editControlClosed(control);
+        _expect.hasItemComment(control, 2, "softhyphenline");
+    }
+
     function test_returnCommitsCommentUnchanged(): void {
         const currentValue = control.getItem(2, "comment");
         keyPress(Qt.Key_Return);
