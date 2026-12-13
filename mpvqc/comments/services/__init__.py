@@ -17,6 +17,7 @@ from .search import Found as Found
 from .search import NoMatches as NoMatches
 from .search import NoQuery as NoQuery
 from .search import SearchOutcome as SearchOutcome
+from .search import match_positions as match_positions
 from .selection import SelectionCell as SelectionCell
 from .service import CommentsService as CommentsService
 from .settings import USE_COMMENT_TYPES_DEFAULT as USE_COMMENT_TYPES_DEFAULT

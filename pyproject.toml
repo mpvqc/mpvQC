@@ -555,6 +555,7 @@ files = [
     "qt/qml/io/github/mpvqc/mpvQC/Views/Table/MpvqcTableView.qml",
     "qt/qml/io/github/mpvqc/mpvQC/Views/Table/qmldir",
     "qt/qml/io/github/mpvqc/mpvQC/Views/Table/TestHelpers.qml",
+    "qt/qml/io/github/mpvqc/mpvQC/Views/Table/tst_MpvqcCommentList.qml",
     "qt/qml/io/github/mpvqc/mpvQC/Views/Table/tst_MpvqcCommentListKeyHandler.qml",
     "qt/qml/io/github/mpvqc/mpvQC/Views/Table/tst_MpvqcTableUtility.qml",
     "qt/qml/io/github/mpvqc/mpvQC/Views/Table/tst_MpvqcTableView.qml",

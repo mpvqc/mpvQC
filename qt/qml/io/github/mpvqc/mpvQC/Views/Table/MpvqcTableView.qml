@@ -40,6 +40,7 @@ Item {
 
         rowPopupOpen: _overlays.anyRowPopupOpen
         searchQuery: _overlays.searchQuery
+        searchBoxViewModel: _overlays.searchBoxViewModel
     }
 
     MpvqcCommentListOverlays {

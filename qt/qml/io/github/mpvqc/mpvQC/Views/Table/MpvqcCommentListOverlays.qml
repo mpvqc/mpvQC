@@ -17,6 +17,7 @@ Item {
     readonly property bool anyRowPopupOpen: _editLoader.active || _contextMenuLoader.active || _deleteConfirmationLoader.active
 
     readonly property string searchQuery: _searchBoxLoader.searchQuery
+    readonly property MpvqcCommentSearchBoxViewModel searchBoxViewModel: _searchBoxLoader.viewModel
 
     function _openCommentEditor(index: int): void {
         root.commentList.positionViewAtIndex(index, ListView.Contain);

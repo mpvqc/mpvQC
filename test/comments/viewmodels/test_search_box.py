@@ -197,3 +197,15 @@ def test_search_normalizes_the_query_and_reuses_it(view_model, comments_service_
     view_model.selectNext()
 
     assert comments_service_mock.calls[-1].query == " softhyphen"
+
+
+def test_match_positions_are_those_of_the_current_query(view_model):
+    assert view_model.matchPositions("Hello 😀 World") == []
+
+    view_model.search("WORLD\n")
+
+    assert view_model.matchPositions("Hello 😀 World") == [9, 14]
+
+    view_model.search("")
+
+    assert view_model.matchPositions("Hello 😀 World") == []

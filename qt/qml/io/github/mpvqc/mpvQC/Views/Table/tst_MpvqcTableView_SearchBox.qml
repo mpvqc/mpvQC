@@ -245,6 +245,22 @@ TestCase {
         tryVerify(() => commentLabel.text.includes("<b><u>"));
     }
 
+    function test_search_highlightsWhatTheSearchFound(): void {
+        _helpers.bridge.importComments([
+            {
+                "time": 9,
+                "commentType": "Comment Type 1",
+                "comment": "\ud83d\ude00 Straße"
+            },
+        ]);
+
+        _find.searchTextField(control).text = "ẞ";
+
+        tryCompare(_find.searchStatusLabel(control), "text", "1/1");
+        const commentLabel = _find.commentLabel(control.commentList.itemAtIndex(control.commentList.currentIndex));
+        tryCompare(commentLabel, "text", "\ud83d\ude00 Stra<b><u>ß</u></b>e");
+    }
+
     function test_zeroResults(): void {
         const statusLabel = _find.searchStatusLabel(control);
         const prevButton = _find.searchPreviousButton(control);
