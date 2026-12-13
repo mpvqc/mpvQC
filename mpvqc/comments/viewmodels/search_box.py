@@ -8,7 +8,14 @@ import inject
 from PySide6.QtCore import Property, QObject, Signal, Slot
 from PySide6.QtQml import QmlElement
 
-from mpvqc.comments.services import CommentsService, Found, NoMatches, NoQuery, normalize_search_query
+from mpvqc.comments.services import (
+    CommentsService,
+    Found,
+    NoMatches,
+    NoQuery,
+    match_positions,
+    normalize_search_query,
+)
 
 QML_IMPORT_NAME = "io.github.mpvqc.mpvQC.Python"
 QML_IMPORT_MAJOR_VERSION = 1
@@ -65,6 +72,10 @@ class MpvqcCommentSearchBoxViewModel(QObject):
     @Slot()
     def selectPrevious(self) -> None:
         self._perform_search(self._search_query, include_current_row=False, top_down=False)
+
+    @Slot(str, result=list)
+    def matchPositions(self, text: str) -> list[int]:
+        return match_positions(self._search_query, text)
 
     def _perform_search(self, query: str, include_current_row: bool, top_down: bool) -> None:
         outcome = self._comments_service.search(query, include_current_row=include_current_row, top_down=top_down)

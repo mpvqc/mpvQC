@@ -126,117 +126,87 @@ TestCase {
             {
                 tag: "single-match-wrapped-in-bold-underline",
                 comment: "Hello world",
-                highlight: "world",
+                positions: [6, 11],
                 expected: "Hello <b><u>world</u></b>"
             },
             {
-                tag: "is-case-insensitive",
-                comment: "Hello WORLD",
-                highlight: "world",
-                expected: "Hello <b><u>WORLD</u></b>"
-            },
-            {
-                tag: "preserves-original-casing-in-replacement",
-                comment: "Hello World and world",
-                highlight: "WORLD",
-                expected: "Hello <b><u>World</u></b> and <b><u>world</u></b>"
-            },
-            {
-                tag: "highlights-all-occurrences",
+                tag: "highlights-every-match",
                 comment: "ababab",
-                highlight: "b",
+                positions: [1, 2, 3, 4, 5, 6],
                 expected: "a<b><u>b</u></b>a<b><u>b</u></b>a<b><u>b</u></b>"
             },
             {
-                tag: "no-match-returns-comment-unchanged",
+                tag: "highlights-adjacent-matches",
+                comment: "aaaa",
+                positions: [0, 2, 2, 4],
+                expected: "<b><u>aa</u></b><b><u>aa</u></b>"
+            },
+            {
+                tag: "no-positions-returns-comment-unchanged",
                 comment: "Hello world",
-                highlight: "missing",
+                positions: [],
                 expected: "Hello world"
             },
             {
-                tag: "regex-special-chars-treated-literally",
-                comment: "price is $5.00 (cheap)",
-                highlight: "$5.00",
-                expected: "price is <b><u>$5.00</u></b> (cheap)"
+                tag: "positions-count-utf16-units",
+                comment: "a\ud83d\ude00b",
+                positions: [3, 4],
+                expected: "a\ud83d\ude00<b><u>b</u></b>"
             },
             {
-                tag: "regex-metacharacter-dot-not-wildcard",
-                comment: "abc a.c axc",
-                highlight: "a.c",
-                expected: "abc <b><u>a.c</u></b> axc"
-            },
-            {
-                tag: "regex-brackets-treated-literally",
-                comment: "see [note] here",
-                highlight: "[note]",
-                expected: "see <b><u>[note]</u></b> here"
-            },
-            {
-                tag: "empty-query-still-escapes-markup",
+                tag: "no-positions-still-escapes-markup",
                 comment: '<img src="https://example.invalid/image.png"> &amp;',
-                highlight: "",
-                expected: '&lt;img src="https://example.invalid/image.png"&gt; &amp;amp;'
-            },
-            {
-                tag: "escapes-image-markup-without-a-match",
-                comment: '<img src="https://example.invalid/image.png"> &amp;',
-                highlight: "missing",
+                positions: [],
                 expected: '&lt;img src="https://example.invalid/image.png"&gt; &amp;amp;'
             },
             {
                 tag: "escapes-markup-around-a-match",
                 comment: '<img src="https://example.invalid/image.png"> needle &',
-                highlight: "needle",
+                positions: [46, 52],
                 expected: '&lt;img src="https://example.invalid/image.png"&gt; <b><u>needle</u></b> &amp;'
             },
             {
                 tag: "escapes-matched-ampersands-and-angle-brackets",
                 comment: "Before A&B <tag> after",
-                highlight: "a&b <tag>",
+                positions: [7, 16],
                 expected: "Before <b><u>A&amp;B &lt;tag&gt;</u></b> after"
             },
             {
-                tag: "matches-literal-entity-spelling",
+                tag: "highlights-literal-entity-spelling",
                 comment: "&amp; &",
-                highlight: "&amp;",
+                positions: [0, 5],
                 expected: "<b><u>&amp;amp;</u></b> &amp;"
             },
             {
-                tag: "does-not-match-generated-entity-text",
-                comment: "& < >",
-                highlight: "amp",
-                expected: "&amp; &lt; &gt;"
+                tag: "positions-count-the-comment-not-its-entities",
+                comment: "& < > x",
+                positions: [6, 7],
+                expected: "&amp; &lt; &gt; <b><u>x</u></b>"
             },
             {
-                tag: "matches-inside-literal-markup",
+                tag: "highlights-inside-literal-markup",
                 comment: "<b>B</b>",
-                highlight: "b",
+                positions: [1, 2, 3, 4, 6, 7],
                 expected: "&lt;<b><u>b</u></b>&gt;<b><u>B</u></b>&lt;/<b><u>b</u></b>&gt;"
             },
             {
                 tag: "preserves-whitespace-around-and-inside-matches",
                 comment: "  A\tB \u00a0  A\tB  ",
-                highlight: "a\tb",
+                positions: [2, 5, 9, 12],
                 expected: "&#32; <b><u>A&#9;B</u></b> &#160;&#32; <b><u>A&#9;B</u></b>&#32;&#32;"
             },
             {
                 tag: "match-splits-whitespace-run",
                 comment: "a   b",
-                highlight: " b",
+                positions: [3, 5],
                 expected: "a&#32;&#32;<b><u> b</u></b>"
-            },
-            {
-                tag: "matches-do-not-overlap",
-                comment: "aaa",
-                highlight: "aa",
-                expected: "<b><u>aa</u></b>a"
             }
         ];
     }
 
     function test_highlightComment(data): void {
         const utility = makeUtility();
-        compare(utility.highlightComment(data.comment, data.highlight), data.expected);
+        compare(utility.highlightComment(data.comment, data.positions), data.expected);
     }
 
     function test_highlightComment_rendersLikePlainText_data(): var {
@@ -258,44 +228,11 @@ TestCase {
 
     function test_highlightComment_rendersLikePlainText(data): void {
         const utility = makeUtility();
-        const styled = makeText(utility.highlightComment(data.comment, ""), Text.StyledText, data.width);
+        const styled = makeText(utility.highlightComment(data.comment, []), Text.StyledText, data.width);
         const plain = makeText(data.comment, Text.PlainText, data.width);
         compare(plain.lineCount, data.lineCount);
         compare(styled.lineCount, data.lineCount);
         compare(styled.contentWidth, plain.contentWidth);
-    }
-
-    function test_highlightComment_isStableAcrossRepeatedQueries(): void {
-        const utility = makeUtility();
-        compare(utility.highlightComment("Hello world", "world"), "Hello <b><u>world</u></b>");
-        compare(utility.highlightComment("another world here", "world"), "another <b><u>world</u></b> here");
-        compare(utility.highlightComment("no match here", "world"), "no match here");
-    }
-
-    function test_highlightComment_recompilesWhenQueryChanges(): void {
-        const utility = makeUtility();
-        compare(utility.highlightComment("foo bar", "foo"), "<b><u>foo</u></b> bar");
-        compare(utility.highlightComment("foo bar", "bar"), "foo <b><u>bar</u></b>");
-        compare(utility.highlightComment("foo bar", "foo"), "<b><u>foo</u></b> bar");
-    }
-
-    function test_highlightComment_doesNotHighlightForEmptyQuery(): void {
-        const utility = makeUtility();
-        compare(utility.highlightComment("Hello world", ""), "Hello world");
-    }
-
-    function test_highlightComment_emptyQueryBetweenSameQueryStillHighlights(): void {
-        const utility = makeUtility();
-        compare(utility.highlightComment("Hello world", "world"), "Hello <b><u>world</u></b>");
-        compare(utility.highlightComment("Hello world", ""), "Hello world");
-        compare(utility.highlightComment("Hello world", "world"), "Hello <b><u>world</u></b>");
-    }
-
-    function test_highlightComment_emptyQueryBetweenDifferentQueriesStillHighlights(): void {
-        const utility = makeUtility();
-        compare(utility.highlightComment("foo bar", "foo"), "<b><u>foo</u></b> bar");
-        compare(utility.highlightComment("foo bar", ""), "foo bar");
-        compare(utility.highlightComment("foo bar", "bar"), "foo <b><u>bar</u></b>");
     }
 
     Component {

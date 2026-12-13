@@ -97,12 +97,6 @@ class CommentStore(QAbstractListModel):
     def comments(self) -> tuple[Comment, ...]:
         return tuple(r.comment for r in self._rows)
 
-    def search_rows(self, query: str) -> list[int]:
-        if not query:
-            return []
-        needle = query.casefold()
-        return [i for i, r in enumerate(self._rows) if needle in r.comment.comment.casefold()]
-
     def mint(self, comment: Comment) -> StoreItem:
         return StoreItem(comment=comment, seq=next(_seq_counter))
 

@@ -16,6 +16,7 @@ ListView {
     required property MpvqcCommentTableViewModel viewModel
     required property bool rowPopupOpen
     required property string searchQuery
+    required property MpvqcCommentSearchBoxViewModel searchBoxViewModel
 
     readonly property int _animationDuration: 50
     property bool _instantHighlight: false
@@ -99,6 +100,7 @@ ListView {
         scrollBarWidth: _scrollBar.visibleWidth
 
         searchQuery: root.searchQuery
+        searchBoxViewModel: root.searchBoxViewModel
         typeColumnShown: root.viewModel.typeColumnShown
 
         onPlayButtonPressed: {

@@ -6,6 +6,7 @@ import QtQuick
 import QtQuick.Controls
 import QtQuick.Controls.Material as M
 
+import io.github.mpvqc.mpvQC.Python
 import io.github.mpvqc.mpvQC.Utility
 
 Item {
@@ -18,6 +19,8 @@ Item {
 
     required property string searchQuery
     required property bool typeColumnShown
+
+    required property MpvqcCommentSearchBoxViewModel searchBoxViewModel
 
     readonly property alias commentLabel: _commentLabel
     property alias scrollBarWidth: _scrollBarSpacer.width
@@ -168,7 +171,7 @@ Item {
             // Set by MpvqcEditCommentPopup via Binding while the inline editor is open; -1 otherwise.
             property int editorHeight: -1
 
-            text: MpvqcTableUtility.highlightComment(root.comment, root.searchQuery)
+            text: MpvqcTableUtility.highlightComment(root.comment, root.searchQuery ? root.searchBoxViewModel.matchPositions(root.comment) : [])
             textFormat: Text.StyledText
 
             horizontalAlignment: Text.AlignLeft

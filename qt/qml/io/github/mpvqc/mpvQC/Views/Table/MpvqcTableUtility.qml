@@ -15,11 +15,6 @@ QtObject {
     readonly property bool useLongFormat: viewModel.useLongFormat
     readonly property var _reStyledTextSpecial: /[&<>\s]/g
 
-    readonly property var _highlightCache: ({
-            query: "",
-            regExp: null
-        })
-
     function formatTime(inputMilliseconds: real): string {
         const inputSeconds = Math.floor(inputMilliseconds / 1000);
         const hours = Math.floor(inputSeconds / 3600);
@@ -33,22 +28,19 @@ QtObject {
         return useLongFormat ? h + ':' + m + ':' + s : m + ':' + s;
     }
 
-    function highlightComment(comment: string, highlightedText: string): string {
-        if (!highlightedText) {
-            return _styledSlice(comment, 0, comment.length);
-        }
-        if (highlightedText !== _highlightCache.query || _highlightCache.regExp === null) {
-            _highlightCache.query = highlightedText;
-            _highlightCache.regExp = new RegExp(_escapeRegExp(highlightedText), "gi");
-        }
+    /**
+     * `matchPositions` is what the search box view model returns for the comment.
+     */
+    function highlightComment(comment: string, matchPositions: var): string {
         let result = "";
         let end = 0;
-        comment.replace(_highlightCache.regExp, (match, offset) => {
-            result += _styledSlice(comment, end, offset);
-            result += `<b><u>${_styledSlice(comment, offset, offset + match.length)}</u></b>`;
-            end = offset + match.length;
-            return match;
-        });
+        for (let i = 0; i < matchPositions.length; i += 2) {
+            const matchStart = matchPositions[i];
+            const matchEnd = matchPositions[i + 1];
+            result += _styledSlice(comment, end, matchStart);
+            result += `<b><u>${_styledSlice(comment, matchStart, matchEnd)}</u></b>`;
+            end = matchEnd;
+        }
         return result + _styledSlice(comment, end, comment.length);
     }
 
@@ -72,14 +64,5 @@ QtObject {
             const endsInnerSpaceRun = character === " " && index > 0 && index < comment.length - 1 && comment[index + 1] !== " ";
             return endsInnerSpaceRun ? " " : `&#${character.charCodeAt(0)};`;
         });
-    }
-
-    /**
-     * Escape regex syntax characters so the result is safe to feed into
-     * `new RegExp(...)` as a literal pattern. Equivalent to the ES2025
-     * `RegExp.escape`, which is not yet available in Qt's engine.
-     */
-    function _escapeRegExp(s: string): string {
-        return s.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&");
     }
 }
