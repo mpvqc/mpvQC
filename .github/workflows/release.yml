@@ -48,12 +48,10 @@ jobs:
         run: sudo apt update -y
       - name: Initialize Project
         run: just init
-      - name: Generate Resources
-        run: just prepare-tests
-      - name: Run Linter and Formatter
-        run: just format --verbose
       - name: Lint Qml
         run: just lint-qml
+      - name: Run Linter and Formatter
+        run: just format --verbose
 
   test_python_linux:
     runs-on: ubuntu-latest
@@ -80,8 +78,6 @@ jobs:
         uses: ./.github/actions/install-libmpv
       - name: Initialize Project
         run: just init
-      - name: Prepare tests
-        run: just prepare-tests
       - name: Execute Python Tests
         run: just test-python
 
@@ -110,8 +106,6 @@ jobs:
         uses: ./.github/actions/install-libmpv
       - name: Initialize Project
         run: just init
-      - name: Prepare tests
-        run: just prepare-tests
       - name: Execute Python Tests
         run: just test-python
 
@@ -140,8 +134,6 @@ jobs:
         uses: ./.github/actions/install-libmpv
       - name: Initialize Project
         run: just init
-      - name: Prepare tests
-        run: just prepare-tests
       - name: Execute Fuzz Tests
         run: just fuzz-python
 
@@ -170,8 +162,6 @@ jobs:
         uses: ./.github/actions/install-libmpv
       - name: Initialize Project
         run: just init
-      - name: Prepare tests
-        run: just prepare-tests
       - name: Execute Qml Tests
         run: just test-qml 1
 
