@@ -93,12 +93,13 @@ set-build-info:
 # Build and compile resources into source directory
 [group('build')]
 @build-develop: _generate-qrc-file _update_pyproject_file
+    rm -rf io/github/mpvqc/mpvQC/Python
     # Fast replacement for: uv run pyside6-project build
     uv run python build-aux/pyside_project_build.py
+    printf '%s\n' 'depends QtQml.Models' 'depends QtQuick' >> io/github/mpvqc/mpvQC/Python/qmldir
     # Replace by rename: a running app has the old bundle mmapped
     uv run pyside6-rcc --binary project.qrc -o project.rcc.tmp
     mv project.rcc.tmp project.rcc
-    for module in QtQml.Models QtQuick; do grep -qxF "depends $module" io/github/mpvqc/mpvQC/Python/qmldir || echo "depends $module" >> io/github/mpvqc/mpvQC/Python/qmldir; done
 
 # Remove ALL generated files
 [group('build')]
