@@ -53,17 +53,15 @@ the PySide project. Never edit the generated file table in `pyproject.toml` by h
 
 ## Development loop
 
-Run `just` to see the current recipes and their descriptions.
+Run `just` to see the current recipes and their descriptions. Each test recipe rebuilds `project.rcc` before
+running tests. Run `just build-develop` to refresh the QML type metadata for your editor.
 
-- `just test` rebuilds resources and runs the full Python and QML test suites.
-- `just test-python` and `just test-qml` run one side without rebuilding resources.
+- `just test` builds the bundle once and runs both the Python and QML suites.
+- `just test-python` and `just test-qml` run one suite each.
 - `just fuzz-python` runs the tests marked `fuzz` deep. `just test-python` and `just test` skip them.
-- `just prepare-tests` rebuilds resources before targeted test runs.
+- `just prepare-tests` rebuilds the bundle without running tests.
 - `just fmt` formats the repository and runs Python, type, workflow, and license checks.
 - `just lint-qml` rebuilds resources and runs semantic QML checks.
-
-Direct test commands can pass against a stale resource bundle. Run `just prepare-tests` first after changing QML,
-translations, or bundled data.
 
 Maintenance recipes live beside the part of the repository they maintain. Run `just` there to discover them instead
 of copying their names into this guide.

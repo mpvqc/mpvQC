@@ -92,21 +92,25 @@ set-build-info:
 
 # Build and compile resources into source directory
 [group('build')]
-@build-develop: _generate-qrc-file _update_pyproject_file
+@build-develop: _update_pyproject_file _bundle-resources
     rm -rf io/github/mpvqc/mpvQC/Python
     # Fast replacement for: uv run pyside6-project build
     uv run python build-aux/pyside_project_build.py
     printf '%s\n' 'depends QtQml.Models' 'depends QtQuick' >> io/github/mpvqc/mpvQC/Python/qmldir
+
+@_bundle-resources: _generate-qrc-file
     # Replace by rename: a running app has the old bundle mmapped
     uv run pyside6-rcc --binary project.qrc -o project.rcc.tmp
     mv project.rcc.tmp project.rcc
 
 # Remove ALL generated files
 [group('build')]
-@clean:
+@clean: _clean-compiled-resources
+    rm -rf build io project.rcc project.json project.qrc
+
+@_clean-compiled-resources:
     find i18n -name "*.qm" -type f -delete
     find qt/qml -name "*.qmlc" -type f -delete
-    rm -rf build io project.rcc project.json project.qrc
 
 # Build release artifact (⚠️ modifies working tree)
 [group('ci')]
@@ -131,28 +135,28 @@ build-release:
 
 # Recompile resources
 [group('test')]
-prepare-tests: build-develop
+prepare-tests: _bundle-resources
 
 # Run Python and QML tests
 [group('test')]
-@test: prepare-tests test-python test-qml
+@test: test-python test-qml
 
 [group('test')]
-test-python *ARGS="build-aux test":
+test-python *ARGS="build-aux test": prepare-tests
     QT_QPA_PLATFORM=offscreen uv run pytest -m "not fuzz" {{ ARGS }}
 
 [group('test')]
-fuzz-python *ARGS="test":
+fuzz-python *ARGS="test": prepare-tests
     QT_QPA_PLATFORM=offscreen uv run pytest -m fuzz --hypothesis-profile=fuzz {{ ARGS }}
 
 # Run all QML tests, JOBS files at a time ('1' = single process)
 [group('test')]
-test-qml JOBS='auto':
+test-qml JOBS='auto': prepare-tests
     uv run -m testqml.runner --jobs '{{ JOBS }}'
 
 # TARGET = file by name recursively matched under qt/qml
 [group('test')]
-test-qml-debug TARGET:
+test-qml-debug TARGET: prepare-tests
     uv run -m testqml.main --target '{{ TARGET }}'
 
 # Run the app inside a nested GNOME Shell
@@ -186,8 +190,11 @@ run-in-nested-gnome *ARGS:
         --include-directory i18n \
         --include-file main.py
 
-_generate-qrc-file:
+_generate-qrc-file: _clean-compiled-resources
     #!/usr/bin/env bash
+    set -eo pipefail
+
+    uv run pyside6-lrelease -silent i18n/*.ts
 
     if [[ "${MPVQC_COMPILE_QML}" == "true" ]]; then
       echo "Compiling QML files to cache..."
